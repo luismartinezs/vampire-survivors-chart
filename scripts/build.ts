@@ -9,6 +9,7 @@
  *      styles/sprites.css  -> site/static/assets/sprites-<hash>.css (item icons, loaded async)
  *      styles/sprites-warhammer.css -> the Warhammer charts' icons, same treatment
  *   5. zola build          -> dist/
+ *   6. client/sw.ts        -> dist/sw.js (offline cache of every chart page and what it loads)
  *
  * Also site/static/llms.txt (every recipe as plain text, lib/llms.ts) and, in
  * build.json, each chart's last data change for the sitemap and JSON-LD.
@@ -22,7 +23,7 @@
 
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import * as esbuild from "esbuild";
 import { buildChartView } from "@/lib/chart-view";
@@ -211,6 +212,92 @@ function checkJsonLd(dir = OUT_DIR) {
   }
 }
 
+/** Pages left out of the offline cache: rebuilt daily, they would re-download it all every day. */
+const OFFLINE_SKIP = new Set(["/stats"]);
+
+/** Local files a page or stylesheet loads: href/src attributes and CSS url(). */
+function referencedFiles(text: string): string[] {
+  const refs = [
+    ...text.matchAll(/(?:href|src)=["']?(\/[^"'\s>]*)/g),
+    ...text.matchAll(/url\(["']?(\/[^)"'\s]*)/g),
+  ].map((m) => m[1].split(/[?#]/)[0]);
+  return refs.filter((ref) => {
+    const file = path.join(OUT_DIR, ref);
+    return file.startsWith(OUT_DIR) && existsSync(file) && statSync(file).isFile();
+  });
+}
+
+/**
+ * dist/sw.js. Precaches every page in dist/ (by clean URL, as the host serves
+ * it) except redirect stubs and OFFLINE_SKIP, plus all of /assets/ (the lazy
+ * Fuse chunk included) and every local file those pages load. Built from what
+ * is on disk, because one missing file makes the whole install fail.
+ *
+ * Dev builds get a worker that removes itself instead, since `pnpm dev` and
+ * `pnpm preview` share localhost:4173.
+ */
+async function buildServiceWorker() {
+  const swFile = path.join(OUT_DIR, "sw.js");
+  if (dev) {
+    writeFileSync(
+      swFile,
+      `self.addEventListener("install",()=>self.skipWaiting());self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith("vsevochart-")).map(n=>caches.delete(n)))).then(()=>self.registration.unregister())));\n`
+    );
+    return;
+  }
+
+  const redirects: Record<string, string> = {};
+  for (const line of readFileSync(path.join(OUT_DIR, "_redirects"), "utf8").split("\n")) {
+    const [from, to] = line.trim().split(/\s+/);
+    if (from?.startsWith("/") && to?.startsWith("/")) redirects[from.replace(/(.)\/+$/, "$1")] = to;
+  }
+
+  const pages: string[] = [];
+  const files = new Set<string>();
+  for (const entry of readdirSync(OUT_DIR, { withFileTypes: true, recursive: true })) {
+    if (!entry.isFile()) continue;
+    const file = path.join(entry.parentPath, entry.name);
+    const rel = path.relative(OUT_DIR, file).split(path.sep).join("/");
+    if (rel.startsWith("assets/") && !rel.endsWith(".map")) {
+      files.add(`/${rel}`);
+      if (rel.endsWith(".css")) referencedFiles(readFileSync(file, "utf8")).forEach((f) => files.add(f));
+    } else if (entry.name === "index.html") {
+      const url = `/${path.posix.dirname(rel)}`.replace(/^\/\.$/, "/");
+      if (OFFLINE_SKIP.has(url) || url in redirects) continue;
+      pages.push(url);
+      referencedFiles(readFileSync(file, "utf8")).forEach((f) => files.add(f));
+    }
+  }
+  const manifest = JSON.parse(readFileSync(path.join(OUT_DIR, "manifest.webmanifest"), "utf8"));
+  for (const icon of manifest.icons) files.add(icon.src);
+
+  pages.sort();
+  const fileList = [...files].sort();
+  // Changes only when a cached file does, so unchanged deploys keep the cache.
+  const version = createHash("sha256");
+  for (const url of fileList) version.update(url).update(readFileSync(path.join(OUT_DIR, url)));
+  for (const url of pages) {
+    version.update(url).update(readFileSync(path.join(OUT_DIR, url, "index.html")));
+  }
+
+  await esbuild.build({
+    entryPoints: [path.join(ROOT, "client/sw.ts")],
+    outfile: swFile,
+    bundle: true,
+    minify: true,
+    format: "iife",
+    target: "es2020",
+    define: {
+      __VERSION__: JSON.stringify(version.digest("hex").slice(0, 10)),
+      __PAGES__: JSON.stringify(pages),
+      __FILES__: JSON.stringify(fileList),
+      __REDIRECTS__: JSON.stringify(redirects),
+    },
+    logLevel: "warning",
+  });
+  log("sw", `${pages.length} pages, ${fileList.length} files cached for offline`);
+}
+
 function runZola() {
   const zola = execFileSync(path.join(ROOT, "scripts/ensure-zola.sh"), { encoding: "utf8" }).trim();
   execFileSync(zola, ["--root", SITE, "build", "--output-dir", OUT_DIR, "--force"], {
@@ -253,11 +340,13 @@ async function main() {
       ...Object.fromEntries(CHARTS.map((c) => [c.key, lastCommitDate(c.sources)])),
       stats: now.toISOString().slice(0, 10),
     },
+    serviceWorker: !dev,
     analytics: !dev && (process.env.VERCEL_ENV === "production" || process.env.ANALYTICS === "1"),
   });
 
   runZola();
   checkJsonLd();
+  await buildServiceWorker();
   log("done", path.relative(ROOT, OUT_DIR));
 }
 

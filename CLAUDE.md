@@ -40,6 +40,7 @@ Build pipeline (`scripts/build.ts`):
 3. `client/*.ts` → hashed ES modules (esbuild); fuse.js is a lazy chunk loaded on first search
 4. `styles/site.css` → Tailwind CSS inlined into every page; `styles/sprites.css` (VS) and `styles/sprites-warhammer.css` → icon stylesheets loaded without blocking first paint, one per page (`extra.sprites`)
 5. `zola build` (pinned binary via `scripts/ensure-zola.sh`) → `dist/`
+6. `client/sw.ts` → `dist/sw.js`: offline service worker. Precaches every chart page plus all of `/assets/` and the files those pages load, read from `dist/` after Zola (one missing file would fail the install). Pages are network-first with a 3 s fallback to the cache; `/stats` is left out (rebuilt daily). Registered only in production builds; `--dev` writes a worker that unregisters itself, since dev and preview share :4173
 
 Also generated: `site/static/llms.txt` (every recipe as plain text, `lib/llms.ts`) and, in `build.json`, each chart's last data commit (`sources` in `lib/charts.ts`) for sitemap `lastmod` and JSON-LD `dateModified`. A post-build check parses every JSON-LD block.
 
