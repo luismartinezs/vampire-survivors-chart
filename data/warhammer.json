@@ -895,6 +895,96 @@
         "aos"
       ]
     },
+    "WS_40K_NARTHECIUM": {
+      "name": "Narthecium",
+      "image": "icon-ws-40k-narthecium",
+      "type": "weapon",
+      "evolved": false,
+      "silos": [
+        "w40k"
+      ]
+    },
+    "WS_40K_VIVISPECTRUM": {
+      "name": "Vivispectrum",
+      "image": "icon-ws-40k-vivispectrum",
+      "type": "weapon",
+      "evolved": true,
+      "silos": [
+        "w40k"
+      ]
+    },
+    "WS_40K_CONDEMNOR_BOLTGUN": {
+      "name": "Condemnor Boltgun",
+      "image": "icon-ws-40k-condemnor-boltgun",
+      "type": "weapon",
+      "evolved": false,
+      "silos": [
+        "w40k"
+      ]
+    },
+    "WS_40K_VORTEX_GRENADE": {
+      "name": "Vortex Grenade",
+      "image": "icon-ws-40k-vortex-grenade",
+      "type": "weapon",
+      "evolved": true,
+      "silos": [
+        "w40k"
+      ]
+    },
+    "WS_AOS_BATTLE_HORN": {
+      "name": "Battle Horn",
+      "image": "icon-ws-aos-battle-horn",
+      "type": "weapon",
+      "evolved": false,
+      "silos": [
+        "aos"
+      ]
+    },
+    "WS_AOS_BANNER_OF_APOTHEOSIS": {
+      "name": "Banner of Apotheosis",
+      "image": "icon-ws-aos-banner-of-apotheosis",
+      "type": "weapon",
+      "evolved": true,
+      "silos": [
+        "aos"
+      ]
+    },
+    "WS_AOS_HEARTSEEKER_BOW": {
+      "name": "Heartseeker Bow",
+      "image": "icon-ws-aos-heartseeker-bow",
+      "type": "weapon",
+      "evolved": false,
+      "silos": [
+        "aos"
+      ]
+    },
+    "WS_AOS_BLOOD_ARROWS": {
+      "name": "Blood Arrows",
+      "image": "icon-ws-aos-blood-arrows",
+      "type": "weapon",
+      "evolved": true,
+      "silos": [
+        "aos"
+      ]
+    },
+    "WS_AOS_WAR_IRON": {
+      "name": "War-Iron",
+      "image": "icon-ws-aos-war-iron",
+      "type": "weapon",
+      "evolved": false,
+      "silos": [
+        "aos"
+      ]
+    },
+    "WS_AOS_RUNIC_POWER": {
+      "name": "Runic Power",
+      "image": "icon-ws-aos-runic-power",
+      "type": "weapon",
+      "evolved": true,
+      "silos": [
+        "aos"
+      ]
+    },
     "WS_AOS_RELIC_AMBERBONE": {
       "name": "Amberbone",
       "image": "icon-ws-aos-relic-amberbone",
@@ -1291,6 +1381,56 @@
       ],
       "max": [],
       "result": "WS_SUSTAINED_FIRE_DICE",
+      "trigger": null,
+      "gift": false
+    },
+    {
+      "weapon": "WS_40K_NARTHECIUM",
+      "passives": [
+        "WS_SUSTAIN"
+      ],
+      "max": [],
+      "result": "WS_40K_VIVISPECTRUM",
+      "trigger": null,
+      "gift": true
+    },
+    {
+      "weapon": "WS_40K_CONDEMNOR_BOLTGUN",
+      "passives": [
+        "WS_AURA"
+      ],
+      "max": [],
+      "result": "WS_40K_VORTEX_GRENADE",
+      "trigger": null,
+      "gift": true
+    },
+    {
+      "weapon": "WS_AOS_BATTLE_HORN",
+      "passives": [
+        "WS_TOUGHNESS"
+      ],
+      "max": [],
+      "result": "WS_AOS_BANNER_OF_APOTHEOSIS",
+      "trigger": null,
+      "gift": true
+    },
+    {
+      "weapon": "WS_AOS_HEARTSEEKER_BOW",
+      "passives": [
+        "WS_SKILL"
+      ],
+      "max": [],
+      "result": "WS_AOS_BLOOD_ARROWS",
+      "trigger": null,
+      "gift": true
+    },
+    {
+      "weapon": "WS_AOS_WAR_IRON",
+      "passives": [
+        "WS_SUSTAIN"
+      ],
+      "max": [],
+      "result": "WS_AOS_RUNIC_POWER",
       "trigger": null,
       "gift": false
     }

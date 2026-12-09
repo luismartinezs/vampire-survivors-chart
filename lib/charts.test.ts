@@ -54,8 +54,8 @@ describe("warhammer charts", () => {
   });
 
   it("includes items both universes have on each page", () => {
-    expect(resultsFor("w40k", "Hourglass")).toEqual(["Mordant Earth"]);
-    expect(resultsFor("aos", "Hourglass")).toEqual(["Mordant Earth"]);
+    expect(resultsFor("w40k", "Hourglass")).toEqual(["Mordant Earth", "Vivispectrum"]);
+    expect(resultsFor("aos", "Hourglass")).toEqual(["Mordant Earth", "Runic Power"]);
   });
 
   it("marks passives that must be at max level", () => {

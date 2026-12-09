@@ -3,7 +3,8 @@
 The `/warhammersurvivors/40k` and `/warhammersurvivors/ageofsigmar` charts were first built on 2026-10-14
 from the Steam demo, then updated on 2026-11-10 from the **full release**
 (Unity 6000.0.74f1, IL2CPP): 19 evolutions for 40K, 18 for AoS, plus Nuln Oil →
-Mordant Earth and D6 Dice → Sustained Fire Dice on both pages. This guide gets
+Mordant Earth and D6 Dice → Sustained Fire Dice on both pages. Free Update 1
+(2026-12-09, codename `WS_BRONCOS`) added 2 recipes to 40K and 3 to AoS. This guide gets
 a new build (patch or DLC) into the charts in about 15 minutes.
 
 ## TL;DR
@@ -39,10 +40,12 @@ All under `<game>/WarhammerSurvivors_Data/resources.assets`:
 | Characters (starting weapons) | TextAsset `CHARACTER_DATA` | Explains gift evolutions (e.g. Frag Grenade is Legend of Catachan's) |
 | Universes | TextAsset `SILO_DATA` | `WH_40K`, `WH_AOS`. A DLC universe would add a key here |
 | Item icons | Sprites in atlases `40K_Items`, `AOS_Items`, `WS_Items` | 16–22 px pixel art. Sprite name = `frameName` without `.png` |
+| Content update data | TextAssets `weaponData_<codename>`, `itemData_<codename>`, `characterData_<codename>` | Same shape as the base tables. The extractor merges every `weaponData_*` / `itemData_*` after the base ones |
+| Content update icons | Atlases `40K_Items_<Codename>`, `AOS_Items_<Codename>` in `StreamingAssets/aa/StandaloneWindows64/*_items_*.bundle` | Not in `resources.assets`. The extractor loads every `*_items_*` bundle, in a separate UnityPy environment (loading both in one breaks the `resources.assets.resS` lookup) |
 | Header emblems | Sprite `Element_Decal_1_Trimmed` in `40K_UI_New` / `AOS_UI_New` | White silhouettes; the header tints them with a CSS mask |
 
-`StreamingAssets/aa/*.bundle` (Addressables) only holds audio, fonts, tilemaps
-and characters. The chart needs nothing from there.
+Apart from the content update item atlases above, `StreamingAssets/aa/*.bundle`
+(Addressables) holds audio, fonts, tilemaps, VFX and characters. The chart needs nothing else from there.
 
 In `WEAPON_DATA`, each item maps to a list of levels; level 1 carries the identity:
 
@@ -76,6 +79,8 @@ Check each of these against the printed recipe list:
 | Situation | Symptom | Fix |
 |---|---|---|
 | Item with no `name` in the data | Name shows as a game id, e.g. `WS_40K_...` | Add it to `NAME_OVERRIDES` in the extractor. The demo needed this for the Frag Grenade |
+| Data `name` differs from what the game shows | e.g. `Runic War Iron` in the data, `War-Iron` in game | The English names are in the localization table in `resources.assets` (`weaponLang/{<id>}name`, followed by the English string). Add new items' names to `NAME_OVERRIDES`. Several older items differ too (Lorai Fog / Nebulous Sea-Fog, Boot / Sabaton); they are left as they are until Luis decides |
+| New update tables (new codename) | Recipes missing | Works as is if they follow the `weaponData_<codename>` naming. The extractor prints `tables: ...`: check the new one is listed |
 | Evolution needs a **max-level** passive | | Works as is (`max` in the JSON → `tags: ["max"]`) |
 | Evolved weapon evolves again (Uskavar → Ghal Maraz) | | Works as is: two recipes, the second starts from the first's result |
 | New recipe with no passive (`trigger` set) | Build fails: `no legend note for ...` | Find the condition (item descriptions in `ITEM_DATA`, `SECRET_DATA`, atma.gg) and add a line to `TRIGGER_NOTES` |

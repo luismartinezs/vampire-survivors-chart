@@ -3,7 +3,7 @@
 Extract Warhammer Survivors evolution data and item icons from a Steam install.
 
 The game (Unity, IL2CPP) keeps its weapon table as a JSON TextAsset named
-WEAPON_DATA inside resources.assets, in the same shape Vampire Survivors uses
+WEAPON_DATA inside resources.assets (content updates add weaponData_<codename>), in the same shape Vampire Survivors uses
 (evoInto / evoSynergy / requires / silos), and its item sprites in the
 40K_Items, AOS_Items and WS_Items atlases of the same file. This script reads
 both, keeps only the items that take part in an evolution, and writes:
@@ -50,7 +50,11 @@ LOGOS = {
 }
 
 # Entries the game leaves unnamed (the name comes from elsewhere at runtime).
-NAME_OVERRIDES = {"WS_40K_ASTRA_MILITARUM_FRAG_GRENADE": "Frag Grenade"}
+# War-Iron: WEAPON_DATA says "Runic War Iron", the game shows "War-Iron".
+NAME_OVERRIDES = {
+    "WS_40K_ASTRA_MILITARUM_FRAG_GRENADE": "Frag Grenade",
+    "WS_AOS_WAR_IRON": "War-Iron",
+}
 
 # ITEM_DATA entries (relics, pickups) whose icons the chart legend shows. They
 # are in no recipe. Amberbone: the relic behind Long-Fusil's morph evolution.
@@ -89,20 +93,40 @@ def main(game_dir: str) -> None:
     assets = next(Path(game_dir).glob("*_Data/resources.assets"), None)
     if assets is None:
         sys.exit(f"no */resources.assets under {game_dir}")
+    # Content updates pack their item atlases as Addressables bundles
+    # (StreamingAssets/aa/<platform>/ws_broncos_persistent_assets_40k_items_broncos.bundle).
+    # Loaded on their own: one environment with both breaks resources.assets.resS lookup.
+    bundles = sorted(assets.parent.glob("StreamingAssets/aa/*/*_items_*.bundle"))
     env = UnityPy.load(str(assets))
+    bundle_env = UnityPy.load(*map(str, bundles)) if bundles else None
 
-    tables: dict[str, dict] = {}
+    # Content updates ship their own tables next to the base ones, named after the
+    # update's codename: weaponData_WS_BRONCOS (Free Update 1) extends WEAPON_DATA,
+    # itemData_WS_BRONCOS extends ITEM_DATA. Base tables load first, then updates.
+    tables: dict[str, dict] = {"WEAPON_DATA": {}, "ITEM_DATA": {}}
+    loaded: list[str] = []
+    texts = []
     sprites: dict[str, list] = {}
     for obj in env.objects:
-        if obj.type.name == "TextAsset" and obj.peek_name() in ("WEAPON_DATA", "ITEM_DATA"):
-            script = obj.read().m_Script
-            if isinstance(script, bytes):
-                script = script.decode("utf-8-sig")
-            tables[obj.peek_name()] = load_lenient_json(script.lstrip("﻿"))
+        if obj.type.name == "TextAsset":
+            name = obj.peek_name()
+            table = next((t for t in tables if name == t or name.lower().startswith(t.split("_")[0].lower() + "data_")), None)
+            if table:
+                texts.append((name != table, name, table, obj))
         elif obj.type.name == "Sprite":
             sprites.setdefault(obj.peek_name(), []).append(obj)
-    if "WEAPON_DATA" not in tables:
+    for obj in bundle_env.objects if bundle_env else []:
+        if obj.type.name == "Sprite":
+            sprites.setdefault(obj.peek_name(), []).append(obj)
+    for _, name, table, obj in sorted(texts, key=lambda t: (t[0], t[1])):
+        script = obj.read().m_Script
+        if isinstance(script, bytes):
+            script = script.decode("utf-8-sig")
+        tables[table].update(load_lenient_json(script.lstrip("\ufeff")))
+        loaded.append(name)
+    if "WEAPON_DATA" not in loaded:
         sys.exit("WEAPON_DATA not found")
+    print("tables: " + ", ".join(loaded))
 
     # Level 1 carries the item's identity; later levels are stat deltas.
     entries = {gid: levels[0] for gid, levels in tables["WEAPON_DATA"].items()}
