@@ -31,7 +31,9 @@ context/
 │   ├── BACKLOG.md        Performance backlog with prioritized items
 │   └── tickets/          Individual feature/bug specs
 ├── engineering/          Guides and how-tos for this codebase
-│   └── guides/           Step-by-step procedures (add weapons, generate icons)
+│   ├── guides/           Step-by-step procedures: game updates (vampire-survivors-update.md,
+│   │                     warhammer-survivors-update.md), icons
+│   └── warhammer-survivors-game-data.md  What the Warhammer filter data means in the game files
 └── research/             Game domain reference data (DLC weapon lists, evolutions)
 ```
 

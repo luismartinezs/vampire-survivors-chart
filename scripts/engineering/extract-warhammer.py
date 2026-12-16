@@ -74,6 +74,12 @@ NAME_OVERRIDES = {
 # are in no recipe. Amberbone: the relic behind Long-Fusil's morph evolution.
 LEGEND_ICONS = ["WS_AOS_RELIC_AMBERBONE"]
 
+# Damage types left out of the chart's damage filter (context/engineering/warhammer-survivors-game-data.md):
+# DEFAULT is plain damage, nearly every weapon's, so it would filter nothing;
+# HEALING is the healing weapons' damageType, and the Healing status effect
+# already covers them, so a second "Healing" badge only confused.
+UNLISTED_DAMAGE = {"DEFAULT", "HEALING"}
+
 # Stage key -> the Addressables bundle (StreamingAssets/aa/<platform>/<name>.bundle)
 # holding its map. Matched by name: the game picks the prefab in code. Stages
 # without chart items on their map (Perils of the Warp) are left out of the picker.
@@ -443,7 +449,7 @@ def main(game_dir: str) -> None:
         for level in tables["WEAPON_DATA"].get(gid, []):
             value = level.get(field)
             for v in value if isinstance(value, list) else [value] if value else []:
-                if v not in out and v != "DEFAULT":
+                if v not in out:
                     out.append(v)
         return out
 
@@ -479,7 +485,9 @@ def main(game_dir: str) -> None:
             "silos": silos,
         }
         if kind == "weapon":
-            damage = [] if e.get("hideDamageType") else levels_field(gid, "damageType")
+            damage = [] if e.get("hideDamageType") else [
+                d for d in levels_field(gid, "damageType") if d not in UNLISTED_DAMAGE
+            ]
             status = levels_field(gid, "statusEffects")
             for d in damage:
                 label = terms.get(f"damageLang/{{{d}}}name")

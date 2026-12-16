@@ -297,6 +297,42 @@ def match_items(tables: list, names: dict[str, str]) -> tuple[dict, dict]:
     return items, {gid: e[4] for gid, e in by_id.items()}
 
 
+def report_new(tables: list, names: dict[str, str], items: dict) -> None:
+    """Print the game's evolutions that the chart lacks: the to-do list of an update.
+
+    An evolution is a visible entry with `evoInto`. It is new when its weapon,
+    its result or a required item has no chart record. Read-only: some entries
+    may be left out on purpose (check the guide), so this never fails the run.
+    """
+    on_chart = {e[0] for e in items.values()}
+    first: dict[str, tuple] = {}
+    for t, (table, data) in enumerate(tables):
+        for gid, levels in data.items():
+            entry = levels[0] if isinstance(levels, list) and levels else {}
+            first.setdefault(gid, (table, entry))
+
+    def label(gid: str) -> str:
+        entry = first.get(gid, ("", {}))[1]
+        name = names.get(f"weaponLang/{{{gid}}}name") or entry.get("name") or gid
+        frame = entry.get("frameName", "?").removesuffix(".png")
+        return f"{name} [{gid}, sprite {frame} in {entry.get('texture', '?')}]"
+
+    rows = []
+    for gid, (table, entry) in first.items():
+        result = entry.get("evoInto")
+        if not result or entry.get("alwaysHidden") or entry.get("isSpecialOnly"):
+            continue
+        needs = list(entry.get("evoSynergy") or [])
+        missing = [g for g in [gid, *needs, result] if g not in on_chart]
+        if missing:
+            maxed = set(first.get(result, ("", {}))[1].get("requiresMax") or [])
+            parts = " + ".join(("max " if g in maxed else "") + label(g) for g in [gid, *needs])
+            rows.append(f"  {table}: {parts} = {label(result)}; not on the chart: {', '.join(missing)}")
+    print(f"game evolutions not on the chart: {len(rows)}")
+    for row in rows:
+        print(row)
+
+
 def map_strings(raw: bytes) -> list[str]:
     """The printable strings of a MonoBehaviour, in order (past its 32-byte header)."""
     out, pos = [], 32
@@ -496,6 +532,7 @@ def main(game_dir: str) -> None:
     print("tables: " + ", ".join(f"{n} ({len(d)})" for n, d in tables))
 
     items, _ = match_items(tables, terms)
+    report_new(tables, terms, items)
     # In game order, so the files only change when the game does.
     items = dict(sorted(items.items(), key=lambda kv: (kv[1][1], kv[1][2])))
     build = build_id(game)

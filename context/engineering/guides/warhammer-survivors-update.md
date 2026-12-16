@@ -15,8 +15,9 @@ uv run --no-project --with UnityPy==1.25.4 --with Pillow \
   scripts/engineering/extract-warhammer.py \
   "$HOME/.local/share/Steam/steamapps/common/Warhammer Survivors"
 
-# 2. Review what changed
-git diff --stat data/warhammer.json styles/warhammer/items.css
+# 2. Review what changed (new recipes, filter values, cards, stage items)
+git diff --stat data/warhammer.json styles/warhammer/
+git diff data/warhammer.json | grep '^[+-]' | grep -v '"image"' | head -80
 
 # 3. Verify
 ./node_modules/.bin/tsc --noEmit && ./node_modules/.bin/vitest run
@@ -67,8 +68,8 @@ In `WEAPON_DATA`, each item maps to a list of levels; level 1 carries the identi
 2. Writes `data/warhammer.json` (`items` by game id, `evolutions` as weapon + passives → result). `data/warhammer.ts` turns it into one chart per universe. Items in both universes (Nuln Oil, passives) appear on each page as that universe's own; the universes are treated as separate games on purpose
 3. Exports each used item's sprite (choosing the right atlas when a name repeats) → lossless WebP → `.icon-ws-<id>` classes in `styles/warhammer/items.css`
 4. Exports the two emblems to `site/static/logos/`
-5. Adds the filter data to `data/warhammer.json`: each chart weapon's damage types (`damageType`) and status effects (`statusEffects`) over all its levels, with the game's English names (`damageLang`, `statusLang`) status icons (`WS_StatusIcons` atlas → `.icon-ws-status-*`) and damage-type icons (the most opaque frame of each type's hit effect, `VFX_Hit_<Type>_<n>` in the `WS_VFX` atlas → `.icon-ws-damage-*`; Instant Kill and Healing have no hit effect, so no icon); the `ARCANA_DATA` cards, each with the passives behind the stats its in-game text names (`{[STAT]}` tokens; `STAT_PASSIVE` maps the odd one) plus the weapons its `weapons` lists, since that list's passives are stale (cards → `styles/warhammer/arcanas.css`, 56×80 lossy, in deck order); and the chart items on each stage's map, read from the `levels_assets_*` bundle that `STAGE_MAPS` names, minus those at `chance` 0. A new stage needs a `STAGE_MAPS` entry
-6. Prints every recipe as `[universe] Weapon + Passive = Result` for review, then each universe's damage types, status effects and cards
+5. Adds the filter data to `data/warhammer.json`: each chart weapon's damage types and status effects, with their icons (damage types: a frame of the type's hit effect in `WS_VFX`; statuses: `WS_StatusIcons`); the Tarot / Celestial Arcana cards, with the items their in-game text names; and the chart items on each stage's map (`STAGE_MAPS` says which bundle; a new stage needs an entry). What each of these is in the game files, and the rules for where the files contradict themselves (stale card lists, `chance` 0, Healing as both damage type and status), is in `context/engineering/warhammer-survivors-game-data.md`. Read it before changing any of them
+6. Prints every recipe as `[universe] Weapon + Passive = Result` for review, then each stage's item count (and chance-0 items left out), each card's items (and stale `weapons` entries dropped), each damage type's icon frame, and each universe's damage types, status effects and cards. Compare that output with the previous run's (or `git diff data/warhammer.json`): that is the update's effect
 
 Nothing else needs touching for new evolutions within the two existing
 universes: pages, filters, search and icons all follow from the JSON.
@@ -84,13 +85,16 @@ Check each of these against the printed recipe list:
 | New update tables (new codename) | Recipes missing | Works as is if they follow the `weaponData_<codename>` naming. The extractor prints `tables: ...`: check the new one is listed |
 | Evolution needs a **max-level** passive | | Works as is (`max` in the JSON → `tags: ["max"]`) |
 | Evolved weapon evolves again (Uskavar → Ghal Maraz) | | Works as is: two recipes, the second starts from the first's result |
-| New recipe with no passive (`trigger` set) | Build fails: `no legend note for ...` | Find the condition (item descriptions in `ITEM_DATA`, `SECRET_DATA`, atma.gg) and add a line to `TRIGGER_NOTES` |
+| New recipe with no passive (`trigger` set) | Build fails: `no legend note for ...` | Find the condition in the game's text (item descriptions in `ITEM_DATA`, `SECRET_DATA`; a fan site can tell you where to look, the game text is the source) and add a line to `TRIGGER_NOTES` |
 | Unparseable `WEAPON_DATA` | `JSONDecodeError` | The game's JSON has `//` comments, also after values. `load_lenient_json` strips them outside strings; extend it for any new syntax |
 | **Union** (two weapons merge) | Result's `requires` lists a weapon id | Works as is (rendered `A + B = C`). Check how the item renders: anything without a `Passive_` frame counts as a weapon |
 | Evolution needs two passives | | Works as is |
 | New **universe/DLC silo** (new key in `SILO_DATA`) | Its items are dropped | Add it to `SILOS` and `LOGOS` in the extractor; add `data/constants.ts` key, `TDlc`, `DLC_LABELS` + palette in `lib/dlc.ts`, a chart in `lib/charts.ts`, `site/content/<page>.md` (copy an existing one), a `[data-theme]` block in `styles/site.css`, and the link in `partials/header.html` + `footer.html` + `sitemap.xml` |
 | A recipe's sprite is missing | Extractor exits with `sprite X not found` | The `frameName` doesn't match a sprite (case is already ignored: `W_BraceOfPistols` is `W_BraceofPistols`). Search the names (snippet below) and special-case it |
 | UnityPy can't read the files | Parse error on load | Game moved to a newer Unity. Bump the UnityPy pin |
+| New damage type or status effect on a weapon | It shows up in the filter row on its own | Nothing, unless its icon is missing: the extractor exits (`status icon X not found`) or prints `icon none` for a damage type. Look for the sprite (snippet below, search case-insensitively in full names) |
+| New arcana card | It shows up if its text names chart items | If a `{[STAT]}` token has no `WS_<STAT>` passive, add it to `STAT_PASSIVE`; `smart_text` exits on a token with no name |
+| New stage | Not in the stage picker | Add its key → `levels_assets_<name>` bundle to `STAGE_MAPS` (the bundles are `StreamingAssets/aa/StandaloneWindows64/levels_assets_*.bundle`) |
 
 ## Verify against the game
 
@@ -145,4 +149,5 @@ in the same atlases.
 
 - Update `lib/charts.test.ts` if the sample recipes it checks change
 - Regenerate the social preview images (`site/static/og/*.png`) from the new charts: `python3 scripts/engineering/og-warhammer.py` after a build
-- Update the memory note `warhammer-survivors-charts`
+- Update the memory note `warhammer-survivors-charts`, and `context/engineering/warhammer-survivors-game-data.md` if a rule or count there changed
+- Deploying is pushing to `main` (GitHub Actions runs `./deploy`): only with Luis's go-ahead

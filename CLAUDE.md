@@ -19,10 +19,15 @@ pnpm test       # Vitest (filter logic)
 ./scripts/engineering/native-pixel-size.py --css <file.css> # Shrink upscaled sprites already in a CSS file
 ./scripts/engineering/get-classes.sh <file.css>             # Extract CSS classes
 
+# Game update or DLC: follow context/engineering/guides/vampire-survivors-update.md or warhammer-survivors-update.md
+
 # Vampire Survivors game data from a Steam install: item order (data/vs-game-order.json), damage tags (data/vs-tags.json),
 # items on each stage's map (data/vs-stages.json), arcana item lists (data/vs-arcanas.json) and their cards
-# (styles/arcanas.css, needs cwebp). Re-run after adding items or a game update
+# (styles/arcanas.css, needs cwebp). Also prints the game's evolutions missing from the chart. Re-run after adding items or a game update
 uv run --no-project --with UnityPy==1.25.4 scripts/engineering/extract-vs-data.py "<game dir>"
+
+# Save game sprites as PNG for new icons (sprite name = the entry's frameName), then convert-to-webp.sh + gen-icons-webp.sh
+uv run --no-project --with UnityPy==1.25.4 --with Pillow scripts/engineering/export-sprites.py "<game dir>" <out dir> <sprite>=<FileName> ...
 
 # Warhammer Survivors: data/warhammer.json (recipes, damage types, status effects, Tarot/Celestial Arcana cards, stage map items),
 # styles/warhammer/items.css + arcanas.css, site/static/logos/ from a Steam install (needs cwebp)
@@ -65,7 +70,7 @@ Generated files (`site/data/`, `site/static/assets/`, `dist/`, `.tools/`) are gi
 - `lib/filter.ts`: filtering. `buildFilterIndex` (build time) resolves derived recipes into flat per-evolution lists; `filterEvolutions` (browser) applies the selection. Tested in `lib/filter.test.ts`
 - `data/game-order.ts`: the VS chart lists weapons, passives and evolutions in the game's own order (its weapon tables), kept in `data/vs-game-order.json`; source order in `data/*.ts` does not matter. The build fails on an item with no place
 - `data/game-data.ts`: VS game data extracted from the game files: damage tags (`data/vs-tags.json`), arcana and darkana item lists (`data/vs-arcanas.json`), and the chart items on each stage's map (`data/vs-stages.json`, view model in `lib/stage-view.ts`)
-- Group filters (`groupFilters` in `lib/charts.ts`): the filter rows. VS: damage tags, arcanas, darkanas. Warhammer: damage types (icon: a frame of the type's hit effect, `WS_VFX` atlas; Instant Kill and Healing have none) and status effects, both as icon-plus-name badges, and the universe's deck (Emperor's Tarot, Celestial Arcana), from `data/warhammer.json`. A picked group keeps recipes using one of its items (OR within a row family, AND across families); `groupVisibleItems` in `lib/filter.ts` decides which panel buttons stay. Each family names the Settings switch that hides it
+- Group filters (`groupFilters` in `lib/charts.ts`): the filter rows. VS: damage tags, arcanas, darkanas. Warhammer: damage types and status effects (icon-plus-name badges) and the universe's deck (Emperor's Tarot, Celestial Arcana), from `data/warhammer.json`; what each means in the game files, what is left out and why: `context/engineering/warhammer-survivors-game-data.md`. A picked group keeps recipes using one of its items (OR within a row family, AND across families); `groupVisibleItems` in `lib/filter.ts` decides which panel buttons stay. Each family names the Settings switch that hides it
 - Stage picker: VS stages from `data/vs-stages.json`, Warhammer stages from `data/warhammer.json` (keyed by item name, like the Warhammer charts' items; map `chance` is a spawn probability, and chance-0 items never spawn so they are left out)
 - `client/combobox.ts`: the stage picker, an editable combobox with list and inline autocomplete (WAI-ARIA APG pattern)
 - `lib/charts.ts`: the charts (VS, w40k, aos): their data, DLC toggles, storage key, and whether clicks are tracked

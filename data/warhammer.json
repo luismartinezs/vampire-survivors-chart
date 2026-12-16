@@ -1069,9 +1069,6 @@
       "silos": [
         "w40k"
       ],
-      "damage": [
-        "HEALING"
-      ],
       "status": [
         "HEALING"
       ]
@@ -1083,9 +1080,6 @@
       "evolved": true,
       "silos": [
         "w40k"
-      ],
-      "damage": [
-        "HEALING"
       ]
     },
     "WS_40K_CONDEMNOR_BOLTGUN": {
@@ -1134,9 +1128,6 @@
       "evolved": true,
       "silos": [
         "aos"
-      ],
-      "damage": [
-        "HEALING"
       ],
       "status": [
         "HEALING",
@@ -1666,9 +1657,6 @@
     "FROST": {
       "label": "Frost",
       "image": "icon-ws-damage-frost"
-    },
-    "HEALING": {
-      "label": "Healing"
     },
     "SONIC": {
       "label": "Sonic",
