@@ -81,9 +81,10 @@ CODENAME_DLC = {
 # item lists (2026-12-16): Mad Forest, Dairy Plant, Whiteout, The Coop, Space 54,
 # Westwoods, Astral Stair, Tiny Bridge, Lake Foscari, Mt.Moonspell, Red Moon
 # Manor, Ode to Castlevania (Mazerella: the map holds more chance spots than the
-# wiki lists). Left out: stages whose maps place no items (Eudaimonia M., Carlo
-# Cart, Laborratory, Haunted Treasury, Bat Country, Room 1665, Hectic Highway,
-# Holy Forbidden, Ante Chamber). 02GreenAcres and the other ADV_* maps belong to
+# wiki lists). Bat Country, Laborratory and Ante Chamber have no map items but
+# get code-spawned ones from CODE_PLACED. Left out, no chart items anywhere per
+# the wiki: Eudaimonia M., Carlo Cart, Treasury, Room 1665, Hectic Highway, Holy
+# Forbidden. 02GreenAcres and the other ADV_* maps belong to
 # Adventures, not to the Green Acres stage.
 STAGE_MAPS = {
     "FOREST": "vs_local_assets_forest",
@@ -116,6 +117,30 @@ STAGE_MAPS = {
 # the four Yellow Sign items in code (wiki, 2026-12-16), and nothing else.
 YELLOW_SIGN_ONLY = ["MOLISE", "GREENACRES", "BONEZONE"]
 YELLOW_SIGN_IDS = ["SILVER", "RIGHT", "GOLD", "LEFT"]
+
+# Chart items the game spawns in code (levers, shops, bosses, coffins), so no
+# map holds them. Hand-kept from the wiki's stage pages (2026-12-16):
+# stage -> {items: [(chart key, count, guaranteed, how)], yellowSign: bool}.
+# Laborratory's levers also drop Arma Dio, which is not on the chart.
+_LEVER = "from levers in the rooms"
+_SHOP = "sold in the Shopping District"
+CODE_PLACED = {
+    "BATCOUNTRY": {"items": [("goldRing", 9, 9, "after both of the stage's relics are collected")]},
+    "LABORRATORY": {"items": [
+        *[(key, 1, 0, _LEVER) for key in ["cross", "king_bible", "santa_water", "santa_javelin"]],
+        *[(key, 1, 0, _LEVER) for key in ["clover", "attractorb", "spellbinder"]],
+        *[(key, 1, 0, f"{_LEVER}, no Yellow Sign needed")
+          for key in ["silver_ring", "metaglio_right", "goldRing", "metaglio_left"]],
+    ]},
+    "LEM_CHAMBER": {"items": [("outerSaboteur", 1, 1, "")], "yellowSign": True},
+    "EX_LYCAEUM": {"items": [("emptyTome", 1, 1, "dropped by the crab bosses")], "yellowSign": True},
+    "EX_SCUTUM": {"items": [
+        ("clover", 1, 1, _SHOP),
+        ("armor", 1, 1, _SHOP),
+        ("spinach", 1, 1, f"{_SHOP} after buying the Biggus Discus Map"),
+        ("wings", 1, 1, f"{_SHOP} after buying the MP Shout"),
+    ], "yellowSign": True},
+}
 
 
 def load_lenient_json(text: str):
@@ -325,12 +350,12 @@ def stage_rows(data_dir: Path, platform: Path, terms: dict, item_by_id: dict) ->
     for table, data in stage_tables:
         dlc = "base" if table == "STAGE_DATA" else CODENAME_DLC[table.removeprefix("stageData_")]
         for key, levels in data.items():
-            if key not in STAGE_MAPS and key not in YELLOW_SIGN_ONLY:
+            if key not in STAGE_MAPS and key not in YELLOW_SIGN_ONLY and key not in CODE_PLACED:
                 continue
             first = levels[0]
             name = terms.get(f"stageLang/{{{key}}}stageName") or first.get("stageName") or key
             stages.append((dlc_order.index(dlc), first.get("order", 0), key, name, dlc))
-    missing = {*STAGE_MAPS, *YELLOW_SIGN_ONLY} - {s[2] for s in stages}
+    missing = {*STAGE_MAPS, *YELLOW_SIGN_ONLY, *CODE_PLACED} - {s[2] for s in stages}
     if missing:
         sys.exit(f"stages in STAGE_MAPS but not in the stage tables: {sorted(missing)}")
 
@@ -341,13 +366,16 @@ def stage_rows(data_dir: Path, platform: Path, terms: dict, item_by_id: dict) ->
             rows.append({"key": key, "name": name, "dlc": dlc, "items": [], "yellowSign": yellow})
             print(f"  {name}: Yellow Sign items only")
             continue
-        bundle = platform / f"{STAGE_MAPS[key]}.bundle"
-        if not bundle.exists():
-            sys.exit(f"{key}: no {bundle.name}")
         items: dict[str, dict] = {}
         yellow: list[str] = []
         skipped = set()
-        for pickup in stage_pickups(bundle):
+        pickups = []
+        if key in STAGE_MAPS:
+            bundle = platform / f"{STAGE_MAPS[key]}.bundle"
+            if not bundle.exists():
+                sys.exit(f"{key}: no {bundle.name}")
+            pickups = stage_pickups(bundle)
+        for pickup in pickups:
             record = item_by_id.get(pickup["id"])
             if record is None:
                 skipped.add(pickup["id"])
@@ -368,6 +396,16 @@ def stage_rows(data_dir: Path, platform: Path, terms: dict, item_by_id: dict) ->
             if "requiresItem" in props:
                 relic = props["requiresItem"]
                 item["relic"] = terms.get(f"itemLang/{{{relic}}}name", relic)
+        extra = CODE_PLACED.get(key, {})
+        known = set(item_by_id.values())
+        for record, count, guaranteed, how in extra.get("items", []):
+            if record not in known:
+                sys.exit(f"CODE_PLACED {key}: unknown chart key {record}")
+            if record in items:
+                sys.exit(f"CODE_PLACED {key}: {record} is already on the map")
+            items[record] = {"key": record, "count": count, "guaranteed": guaranteed, **({"how": how} if how else {})}
+        if extra.get("yellowSign"):
+            yellow += [item_by_id[gid] for gid in YELLOW_SIGN_IDS if item_by_id[gid] not in yellow]
         if not items:
             sys.exit(f"{key} ({name}): no chart items on its map")
         note = f" (not on the chart: {', '.join(sorted(skipped))})" if skipped else ""

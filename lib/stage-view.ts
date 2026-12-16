@@ -1,6 +1,7 @@
 /**
- * The stage picker's view model: for each stage, the chart items placed on its
- * map (data/vs-stages.json) as small icons with a count and a tooltip.
+ * The stage picker's view model: for each stage, the chart items found there
+ * (data/vs-stages.json: its map, plus the few the game spawns in code) as small
+ * icons with a count and a tooltip.
  */
 
 import type { TStage, TStageItem } from "@/data/game-data";
@@ -29,6 +30,7 @@ export function stageItemTip(name: string, item: TStageItem): string {
   if (item.dlc) parts.push(`needs ${DLC_LABELS[item.dlc].full}`);
   if (item.relic) parts.push(`needs the ${item.relic} relic`);
   if (item.collection) parts.push("only once unlocked");
+  if (item.how) parts.push(item.how);
   return parts.length ? `${name}: ${parts.join("; ")}` : name;
 }
 

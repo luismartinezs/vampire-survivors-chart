@@ -33,6 +33,8 @@ export type TStageItem = {
   dlc?: TDlc;
   /** Spawns only once the item is in the Collection. */
   collection?: boolean;
+  /** How the game spawns an item no map holds (levers, a shop, a boss); from the wiki. */
+  how?: string;
   /** Spawns only with this relic (its English name). */
   relic?: string;
 };

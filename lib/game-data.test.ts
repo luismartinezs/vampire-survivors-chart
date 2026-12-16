@@ -40,6 +40,17 @@ describe("game data", () => {
     }
   });
 
+  it("adds the items the game spawns in code (levers, shops, bosses)", () => {
+    const stage = (key: string) => stages.find((s) => s.key === key)!;
+    expect(stage("BATCOUNTRY").items).toEqual([
+      expect.objectContaining({ key: "goldRing", count: 9, how: expect.any(String) }),
+    ]);
+    expect(stage("LABORRATORY").items.map((i) => i.key)).toContain("santa_javelin");
+    expect(stage("EX_LYCAEUM").items.map((i) => i.key)).toContain("emptyTome");
+    expect(stage("EX_SCUTUM").yellowSign).toHaveLength(4);
+    expect(stage("LEM_CHAMBER").items.map((i) => i.key)).toEqual(["outerSaboteur"]);
+  });
+
   it("lists each arcana's chart items, arcanas and darkanas", () => {
     expect(arcanas.find((a) => a.id === 4)).toMatchObject({ dark: false, items: ["tiragisu"] });
     expect(arcanas.some((a) => a.dark)).toBe(true);
