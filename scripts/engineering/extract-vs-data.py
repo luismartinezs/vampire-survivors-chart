@@ -7,6 +7,8 @@ Write the Vampire Survivors chart's game data, read from a Steam install:
                            evolutions in the game's order
   data/vs-tags.json        each chart item's damage tags (FIRE, BLOOD, HELL)
   data/vs-stages.json      the chart items placed on each stage's map
+  data/vs-arcanas.json     the chart items each arcana and darkana lists
+  styles/arcanas.css       their card icons (needs cwebp on PATH)
 
 Weapons and passives live in JSON TextAssets: WEAPON_DATA in resources.assets,
 plus one weaponData_<codename> per DLC in
@@ -51,6 +53,8 @@ from pathlib import Path
 import UnityPy
 
 ROOT = Path(__file__).resolve().parents[2]
+ARCANAS_OUT = ROOT / "data" / "vs-arcanas.json"
+ARCANA_CSS = ROOT / "styles" / "arcanas.css"
 ORDER_OUT = ROOT / "data" / "vs-game-order.json"
 TAGS_OUT = ROOT / "data" / "vs-tags.json"
 STAGES_OUT = ROOT / "data" / "vs-stages.json"
@@ -74,11 +78,13 @@ CODENAME_DLC = {
 
 # Stage key -> the bundle (file name without .bundle) holding its map. Matched
 # by name: the game picks the prefab in code. Checked against the wiki's stage
-# item lists (2026-12-16): Mad Forest, Dairy Plant, Lake Foscari, Mt.Moonspell,
-# Red Moon Manor, Ode to Castlevania. Left out: Green Acres (02GreenAcres is an
-# Adventure map), stages whose maps place no items (Eudaimonia M., Carlo Cart,
-# Laborratory, Haunted Treasury, Bat Country, Room 1665, Hectic Highway, Holy
-# Forbidden, Ante Chamber) and stages without a map (Il Molise, The Bone Zone).
+# item lists (2026-12-16): Mad Forest, Dairy Plant, Whiteout, The Coop, Space 54,
+# Westwoods, Astral Stair, Tiny Bridge, Lake Foscari, Mt.Moonspell, Red Moon
+# Manor, Ode to Castlevania (Mazerella: the map holds more chance spots than the
+# wiki lists). Left out: stages whose maps place no items (Eudaimonia M., Carlo
+# Cart, Laborratory, Haunted Treasury, Bat Country, Room 1665, Hectic Highway,
+# Holy Forbidden, Ante Chamber). 02GreenAcres and the other ADV_* maps belong to
+# Adventures, not to the Green Acres stage.
 STAGE_MAPS = {
     "FOREST": "vs_local_assets_forest",
     "LIBRARY": "vs_local_assets_library",
@@ -105,6 +111,11 @@ STAGE_MAPS = {
     "TP_CASTLE": "thosepeople_dynamic_assets_tp_castledraculanew",
     "EMERALD": "emeralds_dynamic_assets_emeralds0011",
 }
+
+# Stages drawn from one tiled background, with no map prefab: the game places
+# the four Yellow Sign items in code (wiki, 2026-12-16), and nothing else.
+YELLOW_SIGN_ONLY = ["MOLISE", "GREENACRES", "BONEZONE"]
+YELLOW_SIGN_IDS = ["SILVER", "RIGHT", "GOLD", "LEFT"]
 
 
 def load_lenient_json(text: str):
@@ -314,17 +325,22 @@ def stage_rows(data_dir: Path, platform: Path, terms: dict, item_by_id: dict) ->
     for table, data in stage_tables:
         dlc = "base" if table == "STAGE_DATA" else CODENAME_DLC[table.removeprefix("stageData_")]
         for key, levels in data.items():
-            if key not in STAGE_MAPS:
+            if key not in STAGE_MAPS and key not in YELLOW_SIGN_ONLY:
                 continue
             first = levels[0]
             name = terms.get(f"stageLang/{{{key}}}stageName") or first.get("stageName") or key
             stages.append((dlc_order.index(dlc), first.get("order", 0), key, name, dlc))
-    missing = set(STAGE_MAPS) - {s[2] for s in stages}
+    missing = {*STAGE_MAPS, *YELLOW_SIGN_ONLY} - {s[2] for s in stages}
     if missing:
         sys.exit(f"stages in STAGE_MAPS but not in the stage tables: {sorted(missing)}")
 
     rows = []
     for _, _, key, name, dlc in sorted(stages):
+        if key in YELLOW_SIGN_ONLY:
+            yellow = [item_by_id[gid] for gid in YELLOW_SIGN_IDS]
+            rows.append({"key": key, "name": name, "dlc": dlc, "items": [], "yellowSign": yellow})
+            print(f"  {name}: Yellow Sign items only")
+            continue
         bundle = platform / f"{STAGE_MAPS[key]}.bundle"
         if not bundle.exists():
             sys.exit(f"{key}: no {bundle.name}")
@@ -358,6 +374,67 @@ def stage_rows(data_dir: Path, platform: Path, terms: dict, item_by_id: dict) ->
         print(f"  {name}: {len(items)} items{note}")
         rows.append({"key": key, "name": name, "dlc": dlc, "items": list(items.values()), "yellowSign": yellow})
     return rows
+
+
+def arcana_rows(env, terms: dict, item_by_id: dict) -> list[dict]:
+    """Arcanas (0-21) and darkanas (contentGroup EXTRA) with the chart items they list.
+
+    ARCANA_DATA's `weapons` names the weapons and passives an arcana affects
+    (its in-game card lists the same); `items` holds pickups and is ignored.
+    Arcanas listing no chart item are left out, so no filter empties the chart.
+    """
+    tables: list = []
+    text_tables(env, r"ARCANA_DATA", tables)
+    rows = []
+    for key, levels in tables[0][1].items():
+        first = levels[0] if isinstance(levels, list) else levels
+        if not key.isdigit() or int(key) > 99:
+            continue  # 101+ are character and enemy cards
+        items = list(dict.fromkeys(item_by_id[g] for g in first.get("weapons") or [] if g in item_by_id))
+        name = terms.get(f"arcanaLang/{{{key}}}name") or first.get("name") or key
+        if not items:
+            print(f"  arcana {key} {name}: no chart items, left out")
+            continue
+        rows.append({
+            "id": int(key),
+            "name": name,
+            "description": terms.get(f"arcanaLang/{{{key}}}description", ""),
+            "dark": first.get("contentGroup") == "EXTRA",
+            "frame": first["frameName"].removesuffix(".png"),
+            "items": items,
+        })
+    return sorted(rows, key=lambda r: r["id"])
+
+
+def arcana_icons(env, rows: list[dict]) -> None:
+    """styles/arcanas.css: each listed arcana's card (56x80) from the randomazzo atlas.
+
+    Lossy WebP: the cards are painted art where lossless costs twice the bytes,
+    and the page shows them at half size.
+    """
+    import base64
+    import tempfile
+
+    wanted = {r["frame"]: r["id"] for r in rows}
+    found = {}
+    for obj in env.objects:
+        if obj.type.name == "Sprite" and obj.peek_name() in wanted:
+            sprite = obj.read()
+            if sprite.m_RD.texture.read().m_Name == "randomazzo":
+                found[wanted[sprite.m_Name]] = sprite.image
+    missing = set(wanted.values()) - set(found)
+    if missing:
+        sys.exit(f"arcana cards not in the randomazzo atlas: {sorted(missing)}")
+    css = ["/* Generated by scripts/engineering/extract-vs-data.py: arcana cards, 56x80. */"]
+    with tempfile.TemporaryDirectory() as tmp:
+        for arcana_id in sorted(found):
+            png, webp = Path(tmp, f"{arcana_id}.png"), Path(tmp, f"{arcana_id}.webp")
+            found[arcana_id].save(png)
+            subprocess.run(["cwebp", "-quiet", "-q", "82", "-m", "6", str(png), "-o", str(webp)], check=True)
+            data = base64.b64encode(webp.read_bytes()).decode()
+            css.append(f".icon-arcana-{arcana_id} {{ background-image: url('data:image/webp;base64,{data}'); }}")
+    ARCANA_CSS.write_text("\n".join(css) + "\n")
+    print(f"wrote {ARCANA_CSS.relative_to(ROOT)}: {len(found)} cards, {ARCANA_CSS.stat().st_size // 1024} KB")
 
 
 def main(game_dir: str) -> None:
@@ -407,6 +484,15 @@ def main(game_dir: str) -> None:
         "stages",
         stage_rows(data_dir, platform, terms, item_by_id),
     )
+    arcanas = arcana_rows(env, terms, item_by_id)
+    write_json(
+        ARCANAS_OUT,
+        {"about": f"{about} Arcanas and darkanas (dark) with the chart items they list.",
+         "build": build},
+        "arcanas",
+        arcanas,
+    )
+    arcana_icons(env, arcanas)
 
 
 if __name__ == "__main__":

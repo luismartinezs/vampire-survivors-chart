@@ -1,9 +1,11 @@
 /**
  * Vampire Survivors data read from the game files by
- * scripts/engineering/extract-vs-data.py: each item's damage tags, and the
- * items placed on each stage's map. Both are keyed by record key (data/*.ts).
+ * scripts/engineering/extract-vs-data.py: each item's damage tags, the items
+ * placed on each stage's map, and the items each arcana lists. All are keyed by
+ * record key (data/*.ts).
  */
 
+import arcanasFile from "./vs-arcanas.json";
 import tagsFile from "./vs-tags.json";
 import stagesFile from "./vs-stages.json";
 import type { TDlc } from "./types";
@@ -46,3 +48,18 @@ export type TStage = {
 
 /** Stages with chart items on their map, in the game's stage order per DLC. */
 export const stages = stagesFile.stages as TStage[];
+
+export type TArcana = {
+  /** The game's arcana number: 1-21 arcanas, 23-43 darkanas. */
+  id: number;
+  /** "XVI - Slash" */
+  name: string;
+  description: string;
+  /** A darkana (the game's EXTRA content group). */
+  dark: boolean;
+  /** Record keys of the weapons and passives the arcana lists (pickups left out). */
+  items: string[];
+};
+
+/** Arcanas and darkanas that list chart items. Card icons: styles/arcanas.css (.icon-arcana-<id>). */
+export const arcanas = arcanasFile.arcanas as TArcana[];

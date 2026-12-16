@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { itemTags, stages } from "@/data/game-data";
+import { arcanas, itemTags, stages } from "@/data/game-data";
 import { passives } from "@/data/passives";
 import { weapons } from "@/data/weapons";
 import { VS_DLCS } from "@/data/game-order";
@@ -19,7 +19,7 @@ describe("game data", () => {
     expect(stages.length).toBeGreaterThan(0);
     for (const stage of stages) {
       expect(VS_DLCS).toContain(stage.dlc);
-      expect(stage.items.length, stage.name).toBeGreaterThan(0);
+      expect(stage.items.length + stage.yellowSign.length, stage.name).toBeGreaterThan(0);
       for (const item of [...stage.items.map((i) => i.key), ...stage.yellowSign]) {
         expect(known.has(item), `${stage.name}: ${item}`).toBe(true);
       }
@@ -27,6 +27,25 @@ describe("game data", () => {
         expect(item.guaranteed).toBeLessThanOrEqual(item.count);
         if (item.dlc) expect(VS_DLCS).toContain(item.dlc);
       }
+    }
+  });
+
+  it("lists the Yellow Sign items on the tiled stages without a map", () => {
+    for (const key of ["MOLISE", "GREENACRES", "BONEZONE"]) {
+      const stage = stages.find((s) => s.key === key)!;
+      expect(stage.items).toEqual([]);
+      expect(stage.yellowSign.sort()).toEqual(
+        ["goldRing", "metaglio_left", "metaglio_right", "silver_ring"].sort()
+      );
+    }
+  });
+
+  it("lists each arcana's chart items, arcanas and darkanas", () => {
+    expect(arcanas.find((a) => a.id === 4)).toMatchObject({ dark: false, items: ["tiragisu"] });
+    expect(arcanas.some((a) => a.dark)).toBe(true);
+    for (const arcana of arcanas) {
+      expect(arcana.items.length, arcana.name).toBeGreaterThan(0);
+      for (const item of arcana.items) expect(known.has(item), `${arcana.name}: ${item}`).toBe(true);
     }
   });
 
