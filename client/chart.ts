@@ -55,17 +55,16 @@ const groupButtons = new Map(
 /** Which setting shows each group filter row; a hidden row's picks are ignored. */
 const GROUP_SETTING = { selectedTags: "showDamageTypes", selectedArcanas: "showArcanas" } as const;
 const groupShown = (field: keyof typeof GROUP_SETTING) => state[GROUP_SETTING[field]];
-const groupLine = document.querySelector<HTMLElement>("#group-line");
-const groupLineParts = groupLine ? (Array.from(groupLine.children) as HTMLElement[]) : [];
+/** Each group filter row's wrapper (label + buttons), hidden as a whole from Settings. */
+const groupRowEls = $$("[data-group-row]");
 const stagePickerEl = document.querySelector<HTMLElement>("#stage-picker");
 /** VS only: the stage picker, and the stage-items line atop the loadout with one list per stage. */
 const stageInput = document.querySelector<HTMLInputElement>("#stage-input");
 const stageClear = document.querySelector<HTMLElement>("#stage-clear");
 const stageItemsEl = document.querySelector<HTMLElement>("#stage-items");
 const stageLists = $$("[data-stage]");
-const sortButton = $("[data-action=sort]");
-/** Absent without click data (stats unavailable at build) and on untracked charts. */
-const popularityButton = document.querySelector<HTMLElement>("[data-action=sort-popularity]");
+/** The sort modes: order, passive, and popular (absent without click data or on untracked charts). */
+const sortButtons = $$("[data-sort]");
 const weaponButtons = $$("[data-controls=w] [data-t]");
 const passiveButtons = $$("[data-controls=p] [data-t]");
 const resetWeaponsButton = $("[data-action=reset-w]");
@@ -253,8 +252,12 @@ function render() {
   }
   // A saved popularity sort on a build without click data falls back to the passive sort.
   const byPopularity = c.sortByPopularity && Boolean(index.order.byPopularity);
-  setClass(sortButton, index.sortCls[c.sortByPassive && !byPopularity ? 1 : 0]);
-  if (popularityButton) setClass(popularityButton, index.sortCls[byPopularity ? 1 : 0]);
+  const sortMode = byPopularity ? "popular" : c.sortByPassive ? "passive" : "order";
+  for (const button of sortButtons) {
+    const on = button.dataset.sort === sortMode;
+    setClass(button, index.sortCls[on ? 1 : 0]);
+    button.setAttribute("aria-pressed", String(on));
+  }
   for (const [i, f] of index.groupFilters.entries()) {
     const picked = selectedGroups[i];
     for (const button of groupButtons.get(f.field) ?? []) {
@@ -289,17 +292,10 @@ function render() {
   }
   orderControls(byPopularity);
 
-  // Rows hidden in Settings; a divider shows only between two shown rows.
-  for (const part of groupLineParts) {
-    const field = part.dataset.groupRow as keyof typeof GROUP_SETTING | undefined;
-    if (field) part.hidden = !groupShown(field);
+  // Rows hidden in Settings.
+  for (const row of groupRowEls) {
+    row.hidden = !groupShown(row.dataset.groupRow as keyof typeof GROUP_SETTING);
   }
-  for (const [i, part] of groupLineParts.entries()) {
-    if (!("groupSep" in part.dataset)) continue;
-    const before = groupLineParts.slice(0, i).some((p) => p.dataset.groupRow && !p.hidden);
-    part.hidden = !before || groupLineParts[i + 1].hidden;
-  }
-  if (groupLine) groupLine.hidden = groupLineParts.every((p) => p.hidden);
 
   if (stageInput) {
     stagePickerEl!.hidden = !state.showStagePicker;
@@ -606,16 +602,17 @@ async function runSearch() {
 function runAction(action: string, el: HTMLElement) {
   const c = controls();
   switch (action) {
-    case "sort":
+    case "sort-mode": {
+      const mode = el.dataset.sort;
       return commit({
         ...state,
-        evolutionControls: { ...c, sortByPassive: !c.sortByPassive, sortByPopularity: false },
+        evolutionControls: {
+          ...c,
+          sortByPassive: mode === "passive",
+          sortByPopularity: mode === "popular",
+        },
       });
-    case "sort-popularity":
-      return commit({
-        ...state,
-        evolutionControls: { ...c, sortByPopularity: !c.sortByPopularity, sortByPassive: false },
-      });
+    }
     case "collapse": {
       const title = el.closest<HTMLElement>("[data-collapsible]")!.dataset.collapsible!;
       const key = collapsibleKey(title);

@@ -202,7 +202,11 @@ export function buildChartView(chart: TChart, clicks?: ReadonlyMap<string, TClic
     })),
     controlCls,
     resetCls,
-    sortCls: toggle("min-h-[30px] px-2", mainDlc),
+    // Segments of one control: joined borders, rounded only at the ends.
+    sortCls: toggle(
+      "min-h-[30px] px-2 rounded-none -ml-px first:ml-0 first:rounded-l-md last:rounded-r-md",
+      mainDlc
+    ),
     groupFilters: groupFilters.map((f) => ({
       field: f.field,
       keys: f.rows.flatMap((r) => r.buttons.map((b) => b.key)),
