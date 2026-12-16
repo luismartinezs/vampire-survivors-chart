@@ -76,8 +76,9 @@ LEGEND_ICONS = ["WS_AOS_RELIC_AMBERBONE"]
 
 # Damage types left out of the chart's damage filter (context/engineering/warhammer-survivors-game-data.md):
 # DEFAULT is plain damage, nearly every weapon's, so it would filter nothing;
-# HEALING is the healing weapons' damageType, and the Healing status effect
-# already covers them, so a second "Healing" badge only confused.
+# HEALING is the healing weapons' damageType; the Healing status effect
+# covers two of the three (not Vivispectrum), and a second "Healing" badge
+# only confused (Luis's call, 2026-12-16).
 UNLISTED_DAMAGE = {"DEFAULT", "HEALING"}
 
 # Stage key -> the Addressables bundle (StreamingAssets/aa/<platform>/<name>.bundle)

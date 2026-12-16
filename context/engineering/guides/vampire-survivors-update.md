@@ -122,14 +122,15 @@ Everything above, plus registering the DLC. The last DLC added is Ante Chamber
 (`ante`, codename `Lemon`); mirror every place it appears:
 
 ```bash
-grep -rn "\bante\b\|Lemon" --include=*.ts --include=*.py --include=*.css --include=*.html \
-  data lib client scripts styles site | grep -v "^site/data"
+grep -rnE '\bante\b|Lemon' --include='*.ts' --include='*.py' --include='*.css' --include='*.html' \
+  data lib client scripts styles site | grep -vE '^site/(data|static/assets)/'
 ```
 
 That is: `data/constants.ts`, `TDlc` in `data/types.ts`, `VS_DLCS` in
 `data/game-order.ts` (toggle order), labels and button/card classes in
-`lib/dlc.ts`, its color palette in `styles/site.css`, `styles/<dlc>/` icon
-files + `styles/sprites.css`, the DLC's records in `data/weapons.ts` /
+`lib/dlc.ts`, its color palette in `styles/site.css` (Ante also has card
+styles in `styles/ante/display.css`), `styles/<dlc>/` icon files +
+`styles/sprites.css`, the DLC list in `lib/game-order.test.ts`, the DLC's records in `data/weapons.ts` /
 `passives.ts` and its evolution list in `data/evolutions.ts` (both merged at
 the bottom of the file), `DLC_IDS` in `data/ids.ts`, `CODENAME_DLC` in
 `extract-vs-data.py` (the table suffix → DLC key), and `STAGE_MAPS` there for

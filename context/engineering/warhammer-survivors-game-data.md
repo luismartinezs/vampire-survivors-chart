@@ -159,3 +159,13 @@ Vampire Survivors anchor `lang/intro_start` doesn't exist here). Keys used:
   damage and status: icon + name; `arcana` for cards)
 - Settings switches: `showDamageTypes`, `showStatusEffects`, `showArcanas`
   (shared with the Vampire Survivors page's arcana row), stage picker
+
+## When a value disappears
+
+A new game build can drop a filter value (a card stops naming chart items, a
+weapon loses a status), and dropping Healing did the same. Visitors' saved
+selections (`chart-w40k`, `chart-aos` in localStorage) may still hold the old
+key. That is harmless, checked 2026-12-16: unknown keys match no button, filter
+nothing and press nothing (all recipes show). They stay in storage until the
+visitor changes that filter or presses Reset; if the key ever comes back, it
+comes back selected.
