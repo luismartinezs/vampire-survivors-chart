@@ -26,6 +26,9 @@
       "evolved": true,
       "silos": [
         "w40k"
+      ],
+      "status": [
+        "BLEEDING"
       ]
     },
     "WS_40K_LASGUN": {
@@ -91,6 +94,12 @@
       "evolved": false,
       "silos": [
         "w40k"
+      ],
+      "damage": [
+        "FIRE"
+      ],
+      "status": [
+        "BURNING"
       ]
     },
     "WS_TOUGHNESS": {
@@ -110,6 +119,12 @@
       "evolved": true,
       "silos": [
         "w40k"
+      ],
+      "damage": [
+        "FIRE"
+      ],
+      "status": [
+        "BURNING"
       ]
     },
     "WS_40K_FLAMER": {
@@ -119,6 +134,12 @@
       "evolved": false,
       "silos": [
         "w40k"
+      ],
+      "damage": [
+        "FIRE"
+      ],
+      "status": [
+        "BURNING"
       ]
     },
     "WS_SAVES": {
@@ -138,6 +159,12 @@
       "evolved": true,
       "silos": [
         "w40k"
+      ],
+      "damage": [
+        "FIRE"
+      ],
+      "status": [
+        "BURNING"
       ]
     },
     "WS_40K_COMBAT_SHOTGUN": {
@@ -222,6 +249,9 @@
       "evolved": true,
       "silos": [
         "w40k"
+      ],
+      "status": [
+        "POISONED"
       ]
     },
     "WS_40K_MECHANICAL_BITE": {
@@ -250,6 +280,9 @@
       "evolved": true,
       "silos": [
         "w40k"
+      ],
+      "status": [
+        "STUNNED"
       ]
     },
     "WS_40K_POWER_KLAW": {
@@ -277,6 +310,10 @@
       "evolved": true,
       "silos": [
         "w40k"
+      ],
+      "status": [
+        "VULNERABLE",
+        "BATTLE_SHOCKED"
       ]
     },
     "WS_40K_ARDENT_BLADE": {
@@ -286,6 +323,9 @@
       "evolved": false,
       "silos": [
         "w40k"
+      ],
+      "status": [
+        "VULNERABLE"
       ]
     },
     "WS_ABILITY": {
@@ -305,6 +345,12 @@
       "evolved": true,
       "silos": [
         "w40k"
+      ],
+      "damage": [
+        "FIRE"
+      ],
+      "status": [
+        "BURNING"
       ]
     },
     "WS_40K_POWER_FIST": {
@@ -416,6 +462,9 @@
       "evolved": true,
       "silos": [
         "w40k"
+      ],
+      "status": [
+        "BURNING"
       ]
     },
     "WS_40K_CROZIUS_ARCANUM": {
@@ -425,6 +474,9 @@
       "evolved": false,
       "silos": [
         "w40k"
+      ],
+      "status": [
+        "STUNNED"
       ]
     },
     "WS_40K_BENEDICTION_OF_FURY": {
@@ -434,6 +486,12 @@
       "evolved": true,
       "silos": [
         "w40k"
+      ],
+      "damage": [
+        "SHOCK"
+      ],
+      "status": [
+        "STUNNED"
       ]
     },
     "WS_40K_SMITE": {
@@ -443,6 +501,9 @@
       "evolved": false,
       "silos": [
         "w40k"
+      ],
+      "damage": [
+        "WARP"
       ]
     },
     "WS_INVULNERABILITY": {
@@ -462,6 +523,9 @@
       "evolved": true,
       "silos": [
         "w40k"
+      ],
+      "damage": [
+        "WARP"
       ]
     },
     "WS_40K_FIDELIS": {
@@ -499,6 +563,12 @@
       "evolved": false,
       "silos": [
         "w40k"
+      ],
+      "damage": [
+        "INSTANT_KILL"
+      ],
+      "status": [
+        "STUNNED"
       ]
     },
     "WS_VETERANCY": {
@@ -518,6 +588,14 @@
       "evolved": true,
       "silos": [
         "w40k"
+      ],
+      "damage": [
+        "INSTANT_KILL"
+      ],
+      "status": [
+        "STUNNED",
+        "BLEEDING",
+        "BURNING"
       ]
     },
     "WS_AOS_TEMPEST_AXES": {
@@ -527,6 +605,9 @@
       "evolved": false,
       "silos": [
         "aos"
+      ],
+      "damage": [
+        "SHOCK"
       ]
     },
     "WS_AOS_WHIRLWIND_AXES": {
@@ -536,6 +617,9 @@
       "evolved": true,
       "silos": [
         "aos"
+      ],
+      "damage": [
+        "SHOCK"
       ]
     },
     "WS_AOS_BRACE_OF_PISTOLS": {
@@ -563,6 +647,10 @@
       "evolved": false,
       "silos": [
         "aos"
+      ],
+      "status": [
+        "SLOWED",
+        "DISARMED"
       ]
     },
     "WS_AOS_AQUATIC_ILLUSIONS": {
@@ -599,6 +687,9 @@
       "evolved": false,
       "silos": [
         "aos"
+      ],
+      "damage": [
+        "SHOCK"
       ]
     },
     "WS_AOS_TYPHOON_CROSSBOW": {
@@ -608,6 +699,9 @@
       "evolved": true,
       "silos": [
         "aos"
+      ],
+      "damage": [
+        "SHOCK"
       ]
     },
     "WS_AOS_GRANDBLADE": {
@@ -626,6 +720,12 @@
       "evolved": true,
       "silos": [
         "aos"
+      ],
+      "damage": [
+        "HOLY"
+      ],
+      "status": [
+        "STASIS"
       ]
     },
     "WS_AOS_CYCLONE_SWORD": {
@@ -635,6 +735,9 @@
       "evolved": false,
       "silos": [
         "aos"
+      ],
+      "status": [
+        "STUNNED"
       ]
     },
     "WS_AOS_VOICE_OF_THE_GOD_KING": {
@@ -644,6 +747,13 @@
       "evolved": true,
       "silos": [
         "aos"
+      ],
+      "damage": [
+        "SHOCK"
+      ],
+      "status": [
+        "BLESSED",
+        "HASTENED"
       ]
     },
     "WS_AOS_FLINTLOCK_PISTOLS": {
@@ -662,6 +772,9 @@
       "evolved": true,
       "silos": [
         "aos"
+      ],
+      "damage": [
+        "NULL"
       ]
     },
     "WS_AOS_FYRESLAYER_AXE": {
@@ -689,6 +802,9 @@
       "evolved": true,
       "silos": [
         "aos"
+      ],
+      "status": [
+        "BURNING"
       ]
     },
     "WS_AOS_STORMCHARGED_HAMMER": {
@@ -698,6 +814,9 @@
       "evolved": false,
       "silos": [
         "aos"
+      ],
+      "damage": [
+        "SHOCK"
       ]
     },
     "WS_AOS_USKAVAR_THE_SUNDERER": {
@@ -725,6 +844,9 @@
       "evolved": true,
       "silos": [
         "aos"
+      ],
+      "damage": [
+        "HOLY"
       ]
     },
     "WS_AOS_BRAZIER_STAFF": {
@@ -734,6 +856,9 @@
       "evolved": false,
       "silos": [
         "aos"
+      ],
+      "status": [
+        "BURNING"
       ]
     },
     "WS_AOS_MASTER_OF_RUNES": {
@@ -743,6 +868,9 @@
       "evolved": true,
       "silos": [
         "aos"
+      ],
+      "status": [
+        "BURNING"
       ]
     },
     "WS_AOS_TWIN_TAILED_CAT": {
@@ -770,6 +898,13 @@
       "evolved": false,
       "silos": [
         "aos"
+      ],
+      "damage": [
+        "HOLY"
+      ],
+      "status": [
+        "BLESSED",
+        "BATTLE_SHOCKED"
       ]
     },
     "WS_AOS_THENGAVAR": {
@@ -779,6 +914,9 @@
       "evolved": true,
       "silos": [
         "aos"
+      ],
+      "damage": [
+        "HOLY"
       ]
     },
     "WS_AOS_POISONED_THROWING_KNIVES": {
@@ -788,6 +926,12 @@
       "evolved": false,
       "silos": [
         "aos"
+      ],
+      "damage": [
+        "POISON"
+      ],
+      "status": [
+        "POISONED"
       ]
     },
     "WS_AOS_BLADED_VORTEX": {
@@ -797,6 +941,13 @@
       "evolved": true,
       "silos": [
         "aos"
+      ],
+      "damage": [
+        "POISON"
+      ],
+      "status": [
+        "POISONED",
+        "BLEEDING"
       ]
     },
     "WS_AOS_ROPE_AND_GRAPNEL": {
@@ -815,6 +966,9 @@
       "evolved": true,
       "silos": [
         "aos"
+      ],
+      "damage": [
+        "FROST"
       ]
     },
     "WS_AOS_MYSTICAL_WARD": {
@@ -833,6 +987,9 @@
       "evolved": true,
       "silos": [
         "aos"
+      ],
+      "status": [
+        "BURNING"
       ]
     },
     "WS_NULN_OIL": {
@@ -843,6 +1000,12 @@
       "silos": [
         "w40k",
         "aos"
+      ],
+      "damage": [
+        "NULL"
+      ],
+      "status": [
+        "OILED"
       ]
     },
     "WS_SUSTAIN": {
@@ -863,6 +1026,9 @@
       "silos": [
         "w40k",
         "aos"
+      ],
+      "damage": [
+        "NULL"
       ]
     },
     "WS_D6_DICE": {
@@ -902,6 +1068,12 @@
       "evolved": false,
       "silos": [
         "w40k"
+      ],
+      "damage": [
+        "HEALING"
+      ],
+      "status": [
+        "HEALING"
       ]
     },
     "WS_40K_VIVISPECTRUM": {
@@ -911,6 +1083,9 @@
       "evolved": true,
       "silos": [
         "w40k"
+      ],
+      "damage": [
+        "HEALING"
       ]
     },
     "WS_40K_CONDEMNOR_BOLTGUN": {
@@ -920,6 +1095,9 @@
       "evolved": false,
       "silos": [
         "w40k"
+      ],
+      "status": [
+        "BURNING"
       ]
     },
     "WS_40K_VORTEX_GRENADE": {
@@ -929,6 +1107,9 @@
       "evolved": true,
       "silos": [
         "w40k"
+      ],
+      "damage": [
+        "WARP"
       ]
     },
     "WS_AOS_BATTLE_HORN": {
@@ -938,6 +1119,12 @@
       "evolved": false,
       "silos": [
         "aos"
+      ],
+      "damage": [
+        "SONIC"
+      ],
+      "status": [
+        "STUNNED"
       ]
     },
     "WS_AOS_BANNER_OF_APOTHEOSIS": {
@@ -947,6 +1134,13 @@
       "evolved": true,
       "silos": [
         "aos"
+      ],
+      "damage": [
+        "HEALING"
+      ],
+      "status": [
+        "HEALING",
+        "VULNERABLE"
       ]
     },
     "WS_AOS_HEARTSEEKER_BOW": {
@@ -956,6 +1150,9 @@
       "evolved": false,
       "silos": [
         "aos"
+      ],
+      "status": [
+        "BLEEDING"
       ]
     },
     "WS_AOS_BLOOD_ARROWS": {
@@ -965,6 +1162,9 @@
       "evolved": true,
       "silos": [
         "aos"
+      ],
+      "status": [
+        "BLEEDING"
       ]
     },
     "WS_AOS_WAR_IRON": {
@@ -1433,6 +1633,741 @@
       "result": "WS_AOS_RUNIC_POWER",
       "trigger": null,
       "gift": false
+    }
+  ],
+  "damageTypes": {
+    "FIRE": "Fire",
+    "SHOCK": "Shock",
+    "WARP": "Warp",
+    "INSTANT_KILL": "Instant Kill",
+    "HOLY": "Holy",
+    "NULL": "Null",
+    "POISON": "Poison",
+    "FROST": "Frost",
+    "HEALING": "Healing",
+    "SONIC": "Sonic"
+  },
+  "statusEffects": {
+    "BLEEDING": {
+      "label": "Bleeding",
+      "image": "icon-ws-status-bleeding"
+    },
+    "BURNING": {
+      "label": "Burning",
+      "image": "icon-ws-status-burning"
+    },
+    "POISONED": {
+      "label": "Poisoned",
+      "image": "icon-ws-status-poisoned"
+    },
+    "STUNNED": {
+      "label": "Stunned",
+      "image": "icon-ws-status-stunned"
+    },
+    "VULNERABLE": {
+      "label": "Vulnerable",
+      "image": "icon-ws-status-vulnerable"
+    },
+    "BATTLE_SHOCKED": {
+      "label": "Battle Shocked",
+      "image": "icon-ws-status-battle-shocked"
+    },
+    "SLOWED": {
+      "label": "Slowed",
+      "image": "icon-ws-status-slowed"
+    },
+    "DISARMED": {
+      "label": "Disarmed",
+      "image": "icon-ws-status-disarmed"
+    },
+    "STASIS": {
+      "label": "Stasis",
+      "image": "icon-ws-status-stasis"
+    },
+    "BLESSED": {
+      "label": "Blessed",
+      "image": "icon-ws-status-blessed"
+    },
+    "HASTENED": {
+      "label": "Hastened",
+      "image": "icon-ws-status-hastened"
+    },
+    "OILED": {
+      "label": "Oiled",
+      "image": "icon-ws-status-oiled"
+    },
+    "HEALING": {
+      "label": "Healing",
+      "image": "icon-ws-status-healing"
+    }
+  },
+  "arcanas": [
+    {
+      "id": 5001,
+      "name": "VIII - The God-Emperor",
+      "description": "Gain +1 Redeployment at level 2, 20 and 40. Every time a Redeployment is consumed, you become Frenzied for 10 seconds and the following stats are increased: Wounds, Strength, Skill, Reload, Aura.",
+      "silo": "w40k",
+      "items": [
+        "WS_REDEPLOYMENT"
+      ]
+    },
+    {
+      "id": 5006,
+      "name": "IX - Daemon",
+      "description": "Gives +2 Skip, Banish and Reroll. Gain Corruption every level. Corruption slightly reduces Reload stat and increases Skill and Move stats.",
+      "silo": "w40k",
+      "items": [
+        "WS_TITHE"
+      ]
+    },
+    {
+      "id": 5007,
+      "name": "III - The Hulk",
+      "description": "Attacks against Tyranid enemies have a chance to deal double damage. Range and Skill increase by 2% every level. Move decreases by 2% every level.",
+      "silo": "w40k",
+      "items": [
+        "WS_SKILL",
+        "WS_RANGE",
+        "WS_MOVE"
+      ]
+    },
+    {
+      "id": 5008,
+      "name": "X - Astartes",
+      "description": "Attacks against Ork enemies have a chance to deal double damage. Melee weapons gain +15% Range, +20% Knockback, Strength and +25% base damage.",
+      "silo": "w40k",
+      "items": [
+        "WS_40K_CHAINSWORD",
+        "WS_40K_EVISCERATORCHAINSWORD",
+        "WS_40K_POWER_FIST",
+        "WS_40K_GAUNTLETS_OF_ULTRAMAR",
+        "WS_40K_POWER_KLAW",
+        "WS_40K_CROZIUS_ARCANUM",
+        "WS_40K_BENEDICTION_OF_FURY",
+        "WS_40K_ARDENT_BLADE",
+        "WS_40K_WEAPON_OF_THE_MATRIARCH",
+        "WS_40K_MECHANICAL_BITE",
+        "WS_40K_SPEAR_OF_THE_FAITHFUL",
+        "WS_40K_THORN_OF_THE_WHITE_ROSE",
+        "WS_40K_REMOTE_DETONATION"
+      ]
+    },
+    {
+      "id": 5009,
+      "name": "I - Galaxy",
+      "description": "Emit Warp Rifts within Aura range. The character starts gaining +1% Range every level.",
+      "silo": "w40k",
+      "items": [
+        "WS_AURA"
+      ]
+    },
+    {
+      "id": 6001,
+      "name": "VI - Glimmerlust",
+      "description": "Increases the chance of finding a Collectathon pickup. +25% Tithe. Currency heals you. Healing pickups award currency instead of healing. Gain the Bleeding status effect if you do not pick up any currency for 1 minute.",
+      "silo": "aos",
+      "items": [
+        "WS_TITHE"
+      ]
+    },
+    {
+      "id": 6002,
+      "name": "X - The Anvil of Apotheosis",
+      "description": "Attacks against Chaos enemies have a chance to deal double damage. Gain +1 Redeployment at level 2, 20 and 40. Every time a Redeployment is consumed, you become Blessed and the following stats are increased: Save, Strength, Sustain and Skill.",
+      "silo": "aos",
+      "items": [
+        "WS_REDEPLOYMENT"
+      ]
+    },
+    {
+      "id": 6003,
+      "name": "VIII - The Eightpoints",
+      "description": "-120% Skill. If you have any Status Effects, you are also Frenzied. Strength, Wounds, and Corruption increase every level.",
+      "silo": "aos",
+      "items": [
+        "WS_STRENGTH",
+        "WS_SKILL",
+        "WS_TOUGHNESS",
+        "WS_WOUNDS"
+      ]
+    }
+  ],
+  "stages": [
+    {
+      "key": "WS_40K_IMPERIAL_BASTION",
+      "name": "Imperial Bastion",
+      "silo": "w40k",
+      "items": [
+        {
+          "key": "WS_TOUGHNESS",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_SUSTAIN",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_RELOAD",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_AURA",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_STRENGTH",
+          "count": 1
+        },
+        {
+          "key": "WS_NULN_OIL",
+          "count": 1
+        },
+        {
+          "key": "WS_RANGE",
+          "count": 1,
+          "collection": true
+        }
+      ]
+    },
+    {
+      "key": "WS_40K_GALLOWDARK",
+      "name": "Gallowdark",
+      "silo": "w40k",
+      "items": [
+        {
+          "key": "WS_CHANCE",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_SAVES",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_ATTACKS",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_MOVE",
+          "count": 2,
+          "collection": true
+        },
+        {
+          "key": "WS_D6_DICE",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "key": "WS_40K_ORK_STRONGHOLD",
+      "name": "Ork Stronghold",
+      "silo": "w40k",
+      "items": [
+        {
+          "key": "WS_NULN_OIL",
+          "count": 1
+        },
+        {
+          "key": "WS_TOUGHNESS",
+          "count": 1
+        },
+        {
+          "key": "WS_SKILL",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_SUSTAIN",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_WOUNDS",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "key": "WS_40K_IMPERIAL_SHIPYARD",
+      "name": "Imperial Shipyard",
+      "silo": "w40k",
+      "items": [
+        {
+          "key": "WS_MOVE",
+          "count": 2,
+          "collection": true
+        },
+        {
+          "key": "WS_ABILITY",
+          "count": 1
+        },
+        {
+          "key": "WS_CORRUPTION",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_WOUNDS",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "key": "WS_40K_DEATH_WORLD",
+      "name": "Death World Invasion",
+      "silo": "w40k",
+      "items": [
+        {
+          "key": "WS_40K_CODEX_ASTARTES",
+          "count": 1
+        },
+        {
+          "key": "WS_REDEPLOYMENT",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_40K_STORM_EAGLE_ROCKET",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_VETERANCY",
+          "count": 1,
+          "collection": true
+        }
+      ]
+    },
+    {
+      "key": "WS_40K_DESERT_WASTELAND",
+      "name": "Desert Wasteland",
+      "silo": "w40k",
+      "items": [
+        {
+          "key": "WS_ATTACKS",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_RELOAD",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_SAVES",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_AURA",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_RANGE",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_MOVE",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_VETERANCY",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_CHANCE",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_INVULNERABILITY",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_SKILL",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_TOUGHNESS",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_TITHE",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_WOUNDS",
+          "count": 1
+        },
+        {
+          "key": "WS_SUSTAIN",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_CORRUPTION",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_REDEPLOYMENT",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_40K_STORM_EAGLE_ROCKET",
+          "count": 1
+        },
+        {
+          "key": "WS_ABILITY",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_STRENGTH",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "key": "WS_40K_HOBBY_TABLE",
+      "name": "Hobby Table",
+      "silo": "w40k",
+      "items": [
+        {
+          "key": "WS_ATTACKS",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_INVULNERABILITY",
+          "count": 1
+        },
+        {
+          "key": "WS_RANGE",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_TITHE",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_CHANCE",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_D6_DICE",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "key": "WS_AOS_GREAT_PARCH",
+      "name": "The Great Parch",
+      "silo": "aos",
+      "items": [
+        {
+          "key": "WS_RELOAD",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_SUSTAIN",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_TOUGHNESS",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_MOVE",
+          "count": 2,
+          "collection": true
+        },
+        {
+          "key": "WS_INVULNERABILITY",
+          "count": 1
+        },
+        {
+          "key": "WS_RANGE",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_NULN_OIL",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "key": "WS_AOS_SKRAPPA_SPILL",
+      "name": "Skrappa Spill",
+      "silo": "aos",
+      "items": [
+        {
+          "key": "WS_STRENGTH",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_CHANCE",
+          "count": 1
+        },
+        {
+          "key": "WS_AOS_MASTER_RUNE",
+          "count": 1
+        },
+        {
+          "key": "WS_D6_DICE",
+          "count": 1
+        },
+        {
+          "key": "WS_RANGE",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_ATTACKS",
+          "count": 1,
+          "collection": true
+        }
+      ]
+    },
+    {
+      "key": "WS_AOS_BLOODWIND_SPOIL",
+      "name": "Bloodwind Spoil",
+      "silo": "aos",
+      "items": [
+        {
+          "key": "WS_SUSTAIN",
+          "count": 2,
+          "collection": true
+        },
+        {
+          "key": "WS_TOUGHNESS",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_CORRUPTION",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_NULN_OIL",
+          "count": 1
+        },
+        {
+          "key": "WS_ABILITY",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "key": "WS_AOS_UNDER_EMPIRE",
+      "name": "Under-Empire",
+      "silo": "aos",
+      "items": [
+        {
+          "key": "WS_WOUNDS",
+          "count": 1
+        },
+        {
+          "key": "WS_MOVE",
+          "count": 1
+        },
+        {
+          "key": "WS_SKILL",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "key": "WS_AOS_HAMMERHAL",
+      "name": "The Twin-Tailed City",
+      "silo": "aos",
+      "items": [
+        {
+          "key": "WS_TITHE",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_CORRUPTION",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_REDEPLOYMENT",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_CHANCE",
+          "count": 1
+        },
+        {
+          "key": "WS_SAVES",
+          "count": 1,
+          "collection": true
+        }
+      ]
+    },
+    {
+      "key": "WS_AOS_GNARLWOOD",
+      "name": "Gnarlwood",
+      "silo": "aos",
+      "items": [
+        {
+          "key": "WS_TITHE",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_STRENGTH",
+          "count": 1
+        },
+        {
+          "key": "WS_RELOAD",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_VETERANCY",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_SKILL",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_AURA",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_ABILITY",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_CORRUPTION",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_TOUGHNESS",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_REDEPLOYMENT",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_RANGE",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_CHANCE",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_SAVES",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_INVULNERABILITY",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_SUSTAIN",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_MOVE",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_ATTACKS",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_WOUNDS",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "key": "WS_AOS_HOBBY_TABLE",
+      "name": "Hobby Table",
+      "silo": "aos",
+      "items": [
+        {
+          "key": "WS_D6_DICE",
+          "count": 1
+        },
+        {
+          "key": "WS_VETERANCY",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_CHANCE",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_SAVES",
+          "count": 1,
+          "collection": true
+        },
+        {
+          "key": "WS_TITHE",
+          "count": 1,
+          "collection": true
+        }
+      ]
+    },
+    {
+      "key": "WS_AOS_CITADEL_OF_SKULLS",
+      "name": "Necropolis",
+      "silo": "aos",
+      "items": [
+        {
+          "key": "WS_AOS_NULL_PENDANT",
+          "count": 1
+        }
+      ]
     }
   ]
 }

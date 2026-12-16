@@ -4,10 +4,14 @@
  * shapes it into the same types the Vampire Survivors data uses, one chart per
  * universe. The universes play as separate games, so an item available in both
  * (Nuln Oil, every passive) appears in each chart as that universe's own.
+ * The extractor also reads each weapon's damage types and status effects, the
+ * Tarot / Celestial Arcana cards that list chart items, and the chart items on
+ * each stage's map; they become each chart's filter rows and stage picker.
  */
 
 import data from "./warhammer.json";
 import { aos, w40k } from "./constants";
+import type { TStage } from "./game-data";
 import type {
   TEvolutionElement,
   TItem,
@@ -18,7 +22,29 @@ import type {
 } from "./types";
 
 type TUniverse = typeof w40k | typeof aos;
-type TGameItem = (typeof data.items)[keyof typeof data.items];
+/** An item as the extractor writes it; weapons may carry damage types and status effects (game keys). */
+type TGameItem = {
+  name: string;
+  image: string;
+  type: string;
+  evolved: boolean;
+  silos: string[];
+  damage?: string[];
+  status?: string[];
+};
+type TGameArcana = { id: number; name: string; description: string; silo: string; items: string[] };
+type TGameStage = {
+  key: string;
+  name: string;
+  silo: string;
+  items: { key: string; count: number; collection?: boolean }[];
+};
+const gameItems = data.items as Record<string, TGameItem>;
+const gameArcanas = data.arcanas as TGameArcana[];
+const gameStages = data.stages as TGameStage[];
+
+/** A filter button's data: picking it keeps recipes with one of its items (names). */
+export type TWarhammerGroup = { key: string; label: string; image?: string; items: string[] };
 /** A recipe as the extractor writes it (inferred JSON types can't express the empty lists). */
 type TGameEvolution = {
   weapon: string;
@@ -54,7 +80,7 @@ const bases = new Set(gameEvolutions.map((evo) => evo.weapon));
 
 function universe(key: TUniverse) {
   const items = new Map<string, TItem>();
-  for (const [id, item] of Object.entries(data.items) as [string, TGameItem][]) {
+  for (const [id, item] of Object.entries(gameItems)) {
     if (!item.silos.includes(key)) continue;
     items.set(id, {
       name: item.name,
@@ -109,7 +135,65 @@ function universe(key: TUniverse) {
   const ofType = (type: TItemType) =>
     Object.fromEntries([...used].filter(([, it]) => it.type === type));
 
-  return { evolutions, weapons: ofType("weapon"), passives: ofType("passive"), notes };
+  // Filter rows: the game's damage types and status effects, in the game's
+  // table order, each listing this chart's weapons that have it.
+  const onChart = (id: string) => items.has(id) && used.has(item(id).name);
+  const byField = (field: "damage" | "status"): TWarhammerGroup[] => {
+    const groups = new Map<string, string[]>();
+    for (const [id, gameItem] of Object.entries(gameItems)) {
+      if (!onChart(id)) continue;
+      for (const key of gameItem[field] ?? []) {
+        groups.set(key, [...(groups.get(key) ?? []), item(id).name]);
+      }
+    }
+    const order = Object.keys(field === "damage" ? data.damageTypes : data.statusEffects);
+    return [...groups]
+      .sort(([a], [b]) => order.indexOf(a) - order.indexOf(b))
+      .map(([key, names]) =>
+        field === "damage"
+          ? { key, label: data.damageTypes[key as keyof typeof data.damageTypes], items: names }
+          : {
+              key,
+              label: data.statusEffects[key as keyof typeof data.statusEffects].label,
+              image: data.statusEffects[key as keyof typeof data.statusEffects].image,
+              items: names,
+            }
+      );
+  };
+
+  const arcanas = gameArcanas
+    .filter((a) => a.silo === key)
+    .map((a) => ({ ...a, items: a.items.filter(onChart).map((id) => item(id).name) }))
+    .filter((a) => a.items.length > 0);
+
+  // Stage items are keyed by item name, like this chart's weapons and passives.
+  // Items no recipe of this universe uses (Chaos Sigil on AoS maps) are left out.
+  const stages: TStage[] = gameStages
+    .filter((stage) => stage.silo === key)
+    .map((stage) => ({
+      key: stage.key,
+      name: stage.name,
+      items: stage.items
+        .filter((placed) => onChart(placed.key))
+        .map((placed) => ({
+          key: item(placed.key).name,
+          count: placed.count,
+          ...(placed.collection ? { collection: true } : {}),
+        })),
+      yellowSign: [],
+    }))
+    .filter((stage) => stage.items.length > 0);
+
+  return {
+    evolutions,
+    weapons: ofType("weapon"),
+    passives: ofType("passive"),
+    notes,
+    damageTypes: byField("damage"),
+    statusEffects: byField("status"),
+    arcanas,
+    stages,
+  };
 }
 
 export const warhammer40k = universe(w40k);

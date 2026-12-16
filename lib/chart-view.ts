@@ -103,9 +103,15 @@ const GROUP_TOGGLE: [string, string] = [
   cn(GROUP_BASE, "after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:rounded-sm after:bg-amber-300"),
 ];
 
-/** Badge and card sizes: tags at the badge's native 72x18, arcana cards (56x80) at half size. */
-const GROUP_ICON = {
+/**
+ * Badge and card sizes: VS tags at the badge's native 72x18, Warhammer damage
+ * types as text badges of the same height, status icons (12-16 px) at 2x from
+ * sm up, arcana cards (56x80) at half size.
+ */
+const GROUP_ICON: Record<TGroupFilter["look"], string> = {
   tag: "ico block h-[18px] w-[72px]",
+  text: "block rounded-sm bg-primary-700 px-1.5 text-xs leading-[18px] font-medium text-primary-100 sm:text-sm sm:leading-[22px]",
+  status: "ico block size-6 bg-contain bg-center bg-no-repeat sm:size-8",
   arcana: "block h-[34px] w-6 bg-contain bg-center bg-no-repeat sm:h-10 sm:w-7",
 };
 
@@ -211,7 +217,7 @@ export function buildChartView(chart: TChart, clicks?: ReadonlyMap<string, TClic
       field: f.field,
       keys: f.rows.flatMap((r) => r.buttons.map((b) => b.key)),
       cls: GROUP_TOGGLE,
-      searchable: f.look === "arcana",
+      searchable: Boolean(f.searchNoun),
     })),
     collapsibleCls: [collapsibleHeader(false), collapsibleHeader(true)],
   };
@@ -234,25 +240,23 @@ export function buildChartView(chart: TChart, clicks?: ReadonlyMap<string, TClic
           key: b.key,
           label: b.label,
           tip: b.tip,
-          href: b.href,
+          href: b.href ?? "",
           icon: cn(GROUP_ICON[f.look], b.icon),
+          /** Shown on the badge itself when there is no icon (Warhammer damage types). */
+          text: f.look === "text" ? b.label : "",
           cls: GROUP_TOGGLE[0],
         })),
       }))
     ),
     /** Settings that hide this chart's optional filter rows (client/settings.ts). */
     filterSettings: [
-      ...(groupFilters.some((f) => f.field === "selectedTags")
-        ? [{ key: "showDamageTypes", label: "Damage types" }]
-        : []),
-      ...(groupFilters.some((f) => f.field === "selectedArcanas")
-        ? [{ key: "showArcanas", label: "Arcanas and darkanas" }]
-        : []),
+      ...groupFilters.map((f) => f.setting),
       ...(chart.stages ? [{ key: "showStagePicker", label: "Stage" }] : []),
     ],
-    searchLabel: groupFilters.some((f) => f.look === "arcana")
-      ? "Search items, arcanas and darkanas"
-      : "Search items",
+    searchLabel: (() => {
+      const nouns = groupFilters.flatMap((f) => (f.searchNoun ? [f.searchNoun] : []));
+      return nouns.length ? `Search items, ${nouns.join(", ")}` : "Search items";
+    })(),
     stagePicker: chart.stages
       ? buildStageView(chart.stages, (key) => (weapons[key] ?? passives[key])!)
       : null,

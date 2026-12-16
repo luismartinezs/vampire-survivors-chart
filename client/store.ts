@@ -26,11 +26,13 @@ export type TEvolutionControls = {
   /** Most clicked recipes first; never on together with sortByPassive. */
   sortByPopularity: boolean;
   selectedDlcs: string[];
-  /** Damage tags (FIRE, BLOOD, HELL); none selected shows every recipe. */
+  /** Damage types (FIRE, BLOOD, HELL); none selected shows every recipe. */
   selectedTags: string[];
+  /** Status effects (BURNING, STUNNED...), Warhammer charts only. */
+  selectedStatuses: string[];
   /** Arcana and darkana filter keys (a<id>); none selected shows every recipe. */
   selectedArcanas: string[];
-  /** Stage key (data/vs-stages.json) whose map items are shown; "" for none. */
+  /** Stage key (data/vs-stages.json, data/warhammer.json) whose map items are shown; "" for none. */
   selectedStage: string;
   selectedPassives: string[];
   selectedWeapons: string[];
@@ -58,6 +60,7 @@ export function defaultState(allDlcs: string[]): TPersisted {
       sortByPopularity: false,
       selectedDlcs: [...allDlcs],
       selectedTags: [],
+      selectedStatuses: [],
       selectedArcanas: [],
       selectedStage: "",
       selectedPassives: [],
@@ -82,6 +85,7 @@ function merge(defaults: TPersisted, stored: Partial<TPersisted>): TPersisted {
       sortByPopularity: bool(c.sortByPopularity, d.sortByPopularity),
       selectedDlcs: isStringArray(c.selectedDlcs) ? c.selectedDlcs : d.selectedDlcs,
       selectedTags: isStringArray(c.selectedTags) ? c.selectedTags : d.selectedTags,
+      selectedStatuses: isStringArray(c.selectedStatuses) ? c.selectedStatuses : d.selectedStatuses,
       selectedArcanas: isStringArray(c.selectedArcanas) ? c.selectedArcanas : d.selectedArcanas,
       selectedStage: typeof c.selectedStage === "string" ? c.selectedStage : d.selectedStage,
       selectedPassives: isStringArray(c.selectedPassives) ? c.selectedPassives : d.selectedPassives,
@@ -110,6 +114,7 @@ function merge(defaults: TPersisted, stored: Partial<TPersisted>): TPersisted {
     showPassivesLoadout: bool(stored.showPassivesLoadout, defaults.showPassivesLoadout),
     isRecipeDrawerEnabled: bool(stored.isRecipeDrawerEnabled, defaults.isRecipeDrawerEnabled),
     showDamageTypes: bool(stored.showDamageTypes, defaults.showDamageTypes),
+    showStatusEffects: bool(stored.showStatusEffects, defaults.showStatusEffects),
     showArcanas: bool(stored.showArcanas, defaults.showArcanas),
     showStagePicker: bool(stored.showStagePicker, defaults.showStagePicker),
   };

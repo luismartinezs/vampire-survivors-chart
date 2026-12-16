@@ -27,8 +27,8 @@ export type TStageItem = {
   key: string;
   /** Spots on the map. */
   count: number;
-  /** Spots that always spawn; the rest have a chance. */
-  guaranteed: number;
+  /** Spots that always spawn; the rest have a chance. Unknown (Warhammer) when absent. */
+  guaranteed?: number;
   /** Spawns only when this DLC is installed. */
   dlc?: TDlc;
   /** Spawns only once the item is in the Collection. */
@@ -42,7 +42,8 @@ export type TStageItem = {
 export type TStage = {
   key: string;
   name: string;
-  dlc: TDlc;
+  /** The DLC the stage comes with, noted in the picker; absent on single-DLC charts. */
+  dlc?: TDlc;
   items: TStageItem[];
   /** Record keys of the items that appear with the Yellow Sign relic. */
   yellowSign: string[];

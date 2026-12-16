@@ -48,17 +48,21 @@ const excludedEl = $("#evos-excluded");
 const separatorEl = $("#excluded-sep");
 const cardEls = new Map($$("#evos [data-id]").map((el) => [Number(el.dataset.id), el]));
 const dlcButtons = $$("[data-dlc-toggle]");
-/** Group filter buttons (damage tags, arcanas), per saved field, in page order. */
+/** Group filter buttons (damage types, status effects, arcanas), per saved field, in page order. */
 const groupButtons = new Map(
   index.groupFilters.map((f) => [f.field, $$(`[data-group-field=${f.field}]`)])
 );
 /** Which setting shows each group filter row; a hidden row's picks are ignored. */
-const GROUP_SETTING = { selectedTags: "showDamageTypes", selectedArcanas: "showArcanas" } as const;
+const GROUP_SETTING = {
+  selectedTags: "showDamageTypes",
+  selectedStatuses: "showStatusEffects",
+  selectedArcanas: "showArcanas",
+} as const;
 const groupShown = (field: keyof typeof GROUP_SETTING) => state[GROUP_SETTING[field]];
 /** Each group filter row's wrapper (label + buttons), hidden as a whole from Settings. */
 const groupRowEls = $$("[data-group-row]");
 const stagePickerEl = document.querySelector<HTMLElement>("#stage-picker");
-/** VS only: the stage picker, and the stage-items line atop the loadout with one list per stage. */
+/** The stage picker, and the stage-items line atop the loadout with one list per stage. */
 const stageInput = document.querySelector<HTMLInputElement>("#stage-input");
 const stageClear = document.querySelector<HTMLElement>("#stage-clear");
 const stageItemsEl = document.querySelector<HTMLElement>("#stage-items");
@@ -445,7 +449,7 @@ function openDrawer(items: number[]) {
   renderDrawer(toItems(controls().selectedPassives), toItems(controls().selectedWeapons));
 }
 
-/** Shows a tag or arcana in the drawer: a checkbox to pick it and its wiki link. */
+/** Shows a group button (tag, status, arcana) in the drawer: a checkbox to pick it and its wiki link, if any. */
 function openGroupDrawer(button: HTMLElement) {
   if (!state.isRecipeDrawerEnabled || !drawerGroupRow) return;
   drawerItems = [];
@@ -458,8 +462,13 @@ function openGroupDrawer(button: HTMLElement) {
   checkbox.dataset.groupKey = button.dataset.groupToggle!;
   checkbox.dataset.groupField = button.dataset.groupField!;
   checkbox.setAttribute("aria-label", `Filter by ${name}`);
-  iconEl.className = `${iconEl.className} ${button.firstElementChild!.className}`;
-  (link as HTMLAnchorElement).href = button.dataset.href!;
+  const badge = button.firstElementChild!;
+  // A text badge (Warhammer damage types) has no icon; the name beside it says it all.
+  if (badge.textContent) iconEl.remove();
+  else iconEl.className = `${iconEl.className} ${badge.className}`;
+  // Without a page to link to, the name is plain text.
+  if (button.dataset.href) (link as HTMLAnchorElement).href = button.dataset.href;
+  else link.removeAttribute("href");
   link.textContent = name;
   drawerList.replaceChildren(row);
 }

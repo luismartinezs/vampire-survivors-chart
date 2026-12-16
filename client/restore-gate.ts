@@ -22,6 +22,7 @@ try {
       c.selectedPassives?.length ||
       c.selectedWeapons?.length ||
       c.selectedTags?.length ||
+      c.selectedStatuses?.length ||
       c.selectedArcanas?.length ||
       c.selectedStage ||
       (c.selectedDlcs && c.selectedDlcs.length < Number(dlcs)) ||

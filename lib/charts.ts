@@ -38,7 +38,7 @@ export type TChart = {
   notes?: TLegendNote[];
   /** Files whose last commit dates the chart's content (sitemap lastmod, JSON-LD dateModified). */
   sources: string[];
-  /** Group filter rows (damage tags, arcanas), in display order. */
+  /** Group filter rows (damage types, status effects, arcanas), in display order. */
   groupFilters?: TGroupFilter[];
   /** Stage picker: the chart items on each stage's map, by record key. */
   stages?: TStage[];
@@ -51,17 +51,25 @@ export type TGroupButton = {
   label: string;
   icon: string;
   tip: string;
-  /** Wiki page, linked from the drawer when the button is clicked. */
-  href: string;
+  /** Wiki page, linked from the drawer when the button is clicked. None on the Warhammer charts. */
+  href?: string;
   /** Item names. */
   items: string[];
 };
 
 export type TGroupFilter = {
   /** The saved selection (client/store.ts). */
-  field: "selectedTags" | "selectedArcanas";
-  /** How the buttons are drawn: wide damage-tag badges or arcana cards. */
-  look: "tag" | "arcana";
+  field: "selectedTags" | "selectedStatuses" | "selectedArcanas";
+  /**
+   * How the buttons are drawn: wide damage-tag badges (VS, from the wiki), the
+   * name as a text badge (Warhammer damage types, which have no icon), small
+   * status icons, or arcana cards.
+   */
+  look: "tag" | "text" | "status" | "arcana";
+  /** The Settings switch that hides the row, and its label there (client/settings.ts). */
+  setting: { key: "showDamageTypes" | "showStatusEffects" | "showArcanas"; label: string };
+  /** The search box also finds these buttons by name; what to call them in its label. */
+  searchNoun?: string;
   /** Button rows, each with a label for screen readers. */
   rows: { label: string; buttons: TGroupButton[] }[];
 };
@@ -88,6 +96,7 @@ const vsGroupFilters: TGroupFilter[] = [
   {
     field: "selectedTags",
     look: "tag",
+    setting: { key: "showDamageTypes", label: "Damage types" },
     rows: [
       {
         label: "Damage type",
@@ -107,6 +116,8 @@ const vsGroupFilters: TGroupFilter[] = [
   {
     field: "selectedArcanas",
     look: "arcana",
+    setting: { key: "showArcanas", label: "Arcanas and darkanas" },
+    searchNoun: "arcanas and darkanas",
     rows: [
       { label: "Arcanas", buttons: arcanas.filter((a) => !a.dark).map(arcanaButton) },
       { label: "Darkanas", buttons: arcanas.filter((a) => a.dark).map(arcanaButton) },
@@ -116,12 +127,74 @@ const vsGroupFilters: TGroupFilter[] = [
 
 const WARHAMMER_SOURCES = ["data/warhammer.json", "data/warhammer.ts"];
 
+/**
+ * A Warhammer chart's filter rows, from the game data: damage types, status
+ * effects, and the universe's arcana deck (Emperor's Tarot, Celestial Arcana).
+ * No wiki to link to, so the drawer shows names without links.
+ */
+const warhammerGroupFilters = (universe: typeof warhammer40k, deck: string): TGroupFilter[] => [
+  {
+    field: "selectedTags",
+    look: "text",
+    setting: { key: "showDamageTypes", label: "Damage types" },
+    rows: [
+      {
+        label: "Damage type",
+        buttons: universe.damageTypes.map((d) => ({
+          key: d.key,
+          label: d.label,
+          icon: "",
+          tip: `Recipes with a ${d.label} damage weapon`,
+          items: d.items,
+        })),
+      },
+    ],
+  },
+  {
+    field: "selectedStatuses",
+    look: "status",
+    setting: { key: "showStatusEffects", label: "Status effects" },
+    rows: [
+      {
+        label: "Status effect",
+        buttons: universe.statusEffects.map((st) => ({
+          key: st.key,
+          label: st.label,
+          icon: st.image!,
+          tip: `Recipes with a weapon that applies ${st.label}`,
+          items: st.items,
+        })),
+      },
+    ],
+  },
+  {
+    field: "selectedArcanas",
+    look: "arcana",
+    setting: { key: "showArcanas", label: deck },
+    searchNoun: deck === "Emperor's Tarot" ? "Tarot cards" : "Celestial Arcana",
+    rows: [
+      {
+        label: deck,
+        buttons: universe.arcanas.map((a) => ({
+          key: `a${a.id}`,
+          label: a.name,
+          icon: `icon-ws-arcana-${a.id}`,
+          tip: `${a.name}: ${a.description}`,
+          items: a.items,
+        })),
+      },
+    ],
+  },
+];
+
 const warhammerChart = (
   key: string,
   path: string,
   title: string,
   universe: typeof warhammer40k,
-  dlc: TDlc
+  dlc: TDlc,
+  /** The universe's arcana deck, as the game titles it. */
+  deck: string
 ): TChart => ({
   key,
   path,
@@ -129,9 +202,14 @@ const warhammerChart = (
   storageKey: `chart-${key}`,
   tracked: false,
   dlcs: [dlc],
-  ...universe,
+  evolutions: universe.evolutions,
+  weapons: universe.weapons,
+  passives: universe.passives,
+  notes: universe.notes,
   items: [...Object.values(universe.passives), ...Object.values(universe.weapons)],
   sources: WARHAMMER_SOURCES,
+  groupFilters: warhammerGroupFilters(universe, deck),
+  stages: universe.stages,
 });
 
 export const CHARTS: TChart[] = [
@@ -169,13 +247,15 @@ export const CHARTS: TChart[] = [
     "/warhammersurvivors/40k",
     "Warhammer Survivors: Warhammer 40,000 weapon evolutions",
     warhammer40k,
-    w40k
+    w40k,
+    "Emperor's Tarot"
   ),
   warhammerChart(
     "aos",
     "/warhammersurvivors/ageofsigmar",
     "Warhammer Survivors: Age of Sigmar weapon evolutions",
     ageOfSigmar,
-    aos
+    aos,
+    "Celestial Arcana"
   ),
 ];

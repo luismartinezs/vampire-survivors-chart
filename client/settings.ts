@@ -10,8 +10,11 @@ const settingsSchema = z.object({
   showSelectedPassivesLoadout: z.catch(z.boolean(), true),
   showPassivesLoadout: z.catch(z.boolean(), true),
   isRecipeDrawerEnabled: z.catch(z.boolean(), true),
-  /** VS filter rows; a hidden one's picks are kept but ignored until it is shown again. */
+  /** Optional filter rows; a hidden one's picks are kept but ignored until it is shown again. */
   showDamageTypes: z.catch(z.boolean(), true),
+  /** Warhammer charts only. */
+  showStatusEffects: z.catch(z.boolean(), true),
+  /** Arcanas and darkanas (VS), Emperor's Tarot or Celestial Arcana (Warhammer). */
   showArcanas: z.catch(z.boolean(), true),
   showStagePicker: z.catch(z.boolean(), true),
 });

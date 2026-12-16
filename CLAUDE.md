@@ -24,7 +24,8 @@ pnpm test       # Vitest (filter logic)
 # (styles/arcanas.css, needs cwebp). Re-run after adding items or a game update
 uv run --no-project --with UnityPy==1.25.4 scripts/engineering/extract-vs-data.py "<game dir>"
 
-# Warhammer Survivors: data/warhammer.json, styles/warhammer/items.css, site/static/logos/ from a Steam install (needs cwebp)
+# Warhammer Survivors: data/warhammer.json (recipes, damage types, status effects, Tarot/Celestial Arcana cards, stage map items),
+# styles/warhammer/items.css + arcanas.css, site/static/logos/ from a Steam install (needs cwebp)
 uv run --no-project --with UnityPy==1.25.4 --with Pillow scripts/engineering/extract-warhammer.py "<game dir>"
 # Full walkthrough for a new game build (full release, DLC): context/engineering/guides/warhammer-survivors-update.md
 
@@ -64,7 +65,8 @@ Generated files (`site/data/`, `site/static/assets/`, `dist/`, `.tools/`) are gi
 - `lib/filter.ts`: filtering. `buildFilterIndex` (build time) resolves derived recipes into flat per-evolution lists; `filterEvolutions` (browser) applies the selection. Tested in `lib/filter.test.ts`
 - `data/game-order.ts`: the VS chart lists weapons, passives and evolutions in the game's own order (its weapon tables), kept in `data/vs-game-order.json`; source order in `data/*.ts` does not matter. The build fails on an item with no place
 - `data/game-data.ts`: VS game data extracted from the game files: damage tags (`data/vs-tags.json`), arcana and darkana item lists (`data/vs-arcanas.json`), and the chart items on each stage's map (`data/vs-stages.json`, view model in `lib/stage-view.ts`)
-- Group filters (`groupFilters` in `lib/charts.ts`): the tag and arcana rows. A picked group keeps recipes using one of its items (OR within a row family, AND across families); `groupVisibleItems` in `lib/filter.ts` decides which panel buttons stay
+- Group filters (`groupFilters` in `lib/charts.ts`): the filter rows. VS: damage tags, arcanas, darkanas. Warhammer: damage types (text badges, the game has no icons), status effects, and the universe's deck (Emperor's Tarot, Celestial Arcana), from `data/warhammer.json`. A picked group keeps recipes using one of its items (OR within a row family, AND across families); `groupVisibleItems` in `lib/filter.ts` decides which panel buttons stay. Each family names the Settings switch that hides it
+- Stage picker: VS stages from `data/vs-stages.json`, Warhammer stages from `data/warhammer.json` (keyed by item name, like the Warhammer charts' items; no spawn odds, since what the maps' `chance: 0` means is unknown)
 - `client/combobox.ts`: the stage picker, an editable combobox with list and inline autocomplete (WAI-ARIA APG pattern)
 - `lib/charts.ts`: the charts (VS, w40k, aos): their data, DLC toggles, storage key, and whether clicks are tracked
 - `lib/chart-view.ts`: chart view model; resolves all class strings with `cn()` so templates and runtime class swaps stay identical
@@ -87,11 +89,11 @@ Icons are CSS background-image classes with base64-encoded lossless WebP data UR
 - Source PNGs (from the wiki) are converted with `convert-to-webp.sh`, then `gen-icons-webp.sh` emits `.icon-{filename}` classes
 - Manual grouping into themed CSS files in `styles/`, each imported by `styles/sprites.css`
 - Only add classes actually referenced by `image:` fields in `data/*.ts`
-- Exception: the arcana cards (`styles/arcanas.css`, written by the extractor) are lossy WebP: painted 56×80 art where lossless doubles the bytes
+- Exception: the arcana cards (`styles/arcanas.css`, `styles/warhammer/arcanas.css`, written by the extractors) are lossy WebP: painted 56×80 art where lossless doubles the bytes
 
 ### State Management
 
-`client/store.ts` persists chart filters in localStorage, in the same `{state, version}` shape the previous zustand store used: VS under `app-store`, the other charts under `chart-<key>`. `client/settings.ts` stores the Settings options under `chart-settings` (the three filter-row toggles only show on the VS chart), validates saved values with Zod, and migrates preferences from the first chart visited. Settings apply across charts and synchronize between open tabs through storage events. When a new VS DLC ships, bump `STORE_VERSION` and add a migration that switches it on for returning visitors (migrations only run on `app-store`).
+`client/store.ts` persists chart filters in localStorage, in the same `{state, version}` shape the previous zustand store used: VS under `app-store`, the other charts under `chart-<key>`. `client/settings.ts` stores the Settings options under `chart-settings` (the filter-row toggles show for the rows a chart has), validates saved values with Zod, and migrates preferences from the first chart visited. Settings apply across charts and synchronize between open tabs through storage events. When a new VS DLC ships, bump `STORE_VERSION` and add a migration that switches it on for returning visitors (migrations only run on `app-store`).
 
 ### Analytics and deployment
 

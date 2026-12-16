@@ -26,6 +26,7 @@ describe("shared chart settings", () => {
       showPassivesLoadout: false,
       isRecipeDrawerEnabled: false,
       showDamageTypes: false,
+      showStatusEffects: false,
       showArcanas: false,
       showStagePicker: false,
     };

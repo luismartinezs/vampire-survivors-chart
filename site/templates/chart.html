@@ -40,7 +40,7 @@
       <span class="hidden text-right text-sm text-primary-200 sm:block" aria-hidden="true">{{ row.label }}</span>
       <div role="group" aria-label="{{ row.label }}" class="flex flex-wrap items-center justify-center gap-1 sm:justify-start sm:gap-1.5">
         {%- for button in row.buttons %}
-        <button type="button" class="{{ button.cls }}" data-group-toggle="{{ button.key }}" data-group-field="{{ row.field }}" aria-pressed="false" aria-label="{{ button.label }}" data-tip="{{ button.tip }}" data-href="{{ button.href }}"><span class="{{ button.icon }}" aria-hidden="true"></span></button>
+        <button type="button" class="{{ button.cls }}" data-group-toggle="{{ button.key }}" data-group-field="{{ row.field }}" aria-pressed="false" aria-label="{{ button.label }}" data-tip="{{ button.tip }}" data-href="{{ button.href }}"><span class="{{ button.icon }}" aria-hidden="true">{{ button.text }}</span></button>
         {%- endfor %}
       </div>
     </div>

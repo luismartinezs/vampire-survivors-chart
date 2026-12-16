@@ -3,3 +3,4 @@
   loaded only by the Warhammer chart pages. Same treatment as sprites.css.
 */
 @import "./warhammer/items.css" layer(utilities);
+@import "./warhammer/arcanas.css" layer(utilities);

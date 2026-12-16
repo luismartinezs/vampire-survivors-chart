@@ -1,6 +1,7 @@
 /**
  * The stage picker's view model: for each stage, the chart items found there
- * (data/vs-stages.json: its map, plus the few the game spawns in code) as small
+ * (data/vs-stages.json, data/warhammer.json: its map, plus the few the game
+ * spawns in code) as small
  * icons with a count and a tooltip.
  */
 
@@ -20,7 +21,7 @@ export type TStageView = {
 /** "4 on the map: 1 always there, 3 may spawn", plus any condition. */
 export function stageItemTip(name: string, item: TStageItem): string {
   const parts: string[] = [];
-  const chance = item.count - item.guaranteed;
+  const chance = item.guaranteed === undefined ? 0 : item.count - item.guaranteed;
   if (item.count > 1 || chance > 0) {
     const where = `${item.count} on the map`;
     if (chance === 0) parts.push(where);
@@ -44,7 +45,7 @@ export function buildStageView(stages: TStage[], itemByKey: (key: string) => TIt
     options: stages.map((stage) => ({
       key: stage.key,
       name: stage.name,
-      dlc: DLC_LABELS[stage.dlc].full,
+      dlc: stage.dlc ? DLC_LABELS[stage.dlc].full : "",
     })),
     stages: stages.map((stage) => {
       const placed = stage.items.map((item) => ({
