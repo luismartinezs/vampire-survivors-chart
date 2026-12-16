@@ -92,9 +92,10 @@
         {{ <icon name="x" cls="size-4" /> }}
       </button>
     </div>
-    {#- Below sm, client/chart.ts moves the loadout here: a full-width band under
-        the search bar (items aligned right), so it stays in view while scrolling. -#}
-    <div id="loadout-narrow" class="absolute inset-x-0 top-full max-h-[35vh] overflow-y-auto bg-primary-800 px-1.5 pb-1.5" hidden></div>
+    {#- Below sm, client/chart.ts moves the loadout here, into the sticky search
+        section: in the page flow it takes its own room under the search bar, and
+        once scrolled past it sticks with the bar over the cards. -#}
+    <div id="loadout-narrow" class="mt-1.5 max-h-[35vh] overflow-y-auto" hidden></div>
   </div>
 
   {#- Item filter buttons -#}
