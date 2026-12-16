@@ -205,9 +205,10 @@ def stage_pickups(bundle: Path) -> list[dict]:
 def stage_rows(stage_data: dict, platform: Path, terms: dict, used: list[str]) -> list[dict]:
     """Stages with chart items on their map, in the game's order: {key, name, silo, items}.
 
-    An item's `chance` is left out: Warhammer maps set it to 0 or 1 where
-    Vampire Survivors leaves it unset or uses fractions, and what 0 means is not
-    known. `requiresUnlockedToSpawn` -> `collection` (spawns once unlocked).
+    An item's `chance` is its spawn probability, as in Vampire Survivors: unset
+    or 1 always spawns (`guaranteed`), 0.5 may spawn. Chance 0 (four items on
+    Imperial Bastion) never spawns, so those are left out and printed.
+    `requiresUnlockedToSpawn` -> `collection` (spawns once unlocked).
     """
     missing = set(STAGE_MAPS) - set(stage_data)
     if missing:
@@ -224,17 +225,25 @@ def stage_rows(stage_data: dict, platform: Path, terms: dict, used: list[str]) -
         if not bundle.exists():
             sys.exit(f"{key}: no {bundle.name}")
         items: dict[str, dict] = {}
-        skipped = set()
+        skipped, never = set(), []
         for pickup in stage_pickups(bundle):
             gid = pickup["id"]
             if gid not in used:
                 skipped.add(gid)
                 continue
-            item = items.setdefault(gid, {"key": gid, "count": 0})
+            chance = float(pickup["props"].get("chance", 1))
+            if chance <= 0:
+                never.append(gid)
+                continue
+            item = items.setdefault(gid, {"key": gid, "count": 0, "guaranteed": 0})
             item["count"] += 1
+            if chance >= 1:
+                item["guaranteed"] += 1
             if pickup["props"].get("requiresUnlockedToSpawn") == "true":
                 item["collection"] = True
         note = f" (not on the chart: {', '.join(sorted(skipped))})" if skipped else ""
+        if never:
+            note += f" (chance 0, left out: {', '.join(never)})"
         if not items:
             print(f"  stage {name}: no chart items, left out{note}")
             continue
@@ -253,18 +262,33 @@ def smart_text(text: str, terms: dict) -> str:
     return re.sub(r"\{\[(\w+)\]\}", name, text).strip()
 
 
-def arcana_rows(arcana_data: dict, terms: dict, used: list[str]) -> list[dict]:
-    """Tarot / Celestial Arcana cards with the chart items they list: {id, name, description, silo, frame, items}.
+# Stat token in a card's text -> the passive that raises the stat, where the
+# passive's id is not WS_<token>: Glue (WS_SAVES) "reduces incoming damage", the Save stat.
+STAT_PASSIVE = {"SAVE": "WS_SAVES"}
 
-    ARCANA_DATA's `weapons` names the weapons and passives a card affects; its
-    `items` holds pickups and is ignored. Cards listing no chart item are left
-    out, so no filter empties the chart.
+
+def arcana_rows(arcana_data: dict, terms: dict, used: list[str], weapon_ids: set[str]) -> list[dict]:
+    """Tarot / Celestial Arcana cards with the chart items they concern: {id, name, description, silo, frame, items}.
+
+    ARCANA_DATA's `weapons` is partly stale: its passives follow the cards'
+    original texts (the raw `description`, Vampire Survivors wording), not the
+    localized texts the game shows (IX - Daemon lists Golden Demon, its card
+    talks about Corruption, Reload, Skill and Move). So a card's items are the
+    passives behind the stats its in-game text names ({[STAT]} tokens), plus
+    the weapons its `weapons` lists (X - Astartes's melee weapons). Its `items`
+    holds pickups and is ignored. Cards with no chart item are left out.
     """
     rows = []
     for key, entry in arcana_data.items():
         first = entry[0] if isinstance(entry, list) else entry
         name = terms.get(f"arcanaLang/{{{key}}}name") or first.get("name") or key
-        listed = [g for g in dict.fromkeys(first.get("weapons") or []) if g in used]
+        text = terms.get(f"arcanaLang/{{{key}}}description") or ""
+        stats = [STAT_PASSIVE.get(t, f"WS_{t}") for t in re.findall(r"\{\[(\w+)\]\}", text)]
+        weapons = [g for g in first.get("weapons") or [] if g in weapon_ids]
+        listed = [g for g in dict.fromkeys(stats + weapons) if g in used]
+        stale = [g for g in first.get("weapons") or [] if g not in weapon_ids and g not in stats]
+        if stale:
+            print(f"  arcana {name}: `weapons` also lists {', '.join(stale)}, not in its text; left out")
         silos = [SILOS[s] for s in first.get("silos") or [] if s in SILOS]
         if not listed:
             print(f"  arcana {name}: no chart items, left out")
@@ -279,7 +303,19 @@ def arcana_rows(arcana_data: dict, terms: dict, used: list[str]) -> list[dict]:
             "frame": first["frameName"].removesuffix(".png"),
             "items": listed,
         })
-    return sorted(rows, key=lambda r: r["id"])
+    return sorted(rows, key=lambda r: (r["silo"], roman(r["name"].split()[0])))
+
+
+def roman(numeral: str) -> int:
+    """The card's number: "XIV" -> 14, "0" -> 0. Cards sort in deck order."""
+    values = {"I": 1, "V": 5, "X": 10, "L": 50}
+    total = 0
+    for i, ch in enumerate(numeral):
+        if ch not in values:
+            return 0
+        v = values[ch]
+        total += -v if i + 1 < len(numeral) and values.get(numeral[i + 1], 0) > v else v
+    return total
 
 
 def icon_class(game_id: str) -> str:
@@ -454,7 +490,9 @@ def main(game_dir: str) -> None:
     platform = next(assets.parent.glob("StreamingAssets/aa/Standalone*"))
     stages = stage_rows(tables["STAGE_DATA"], platform, terms, used)
     print("arcanas:")
-    arcanas = arcana_rows(tables["ARCANA_DATA"], terms, used)
+    arcanas = arcana_rows(
+        tables["ARCANA_DATA"], terms, used, {g for g in used if items[g]["type"] == "weapon"}
+    )
 
     DATA_OUT.write_text(
         json.dumps(

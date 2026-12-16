@@ -37,7 +37,7 @@ type TGameStage = {
   key: string;
   name: string;
   silo: string;
-  items: { key: string; count: number; collection?: boolean }[];
+  items: { key: string; count: number; guaranteed: number; collection?: boolean }[];
 };
 const gameItems = data.items as Record<string, TGameItem>;
 const gameArcanas = data.arcanas as TGameArcana[];
@@ -178,6 +178,7 @@ function universe(key: TUniverse) {
         .map((placed) => ({
           key: item(placed.key).name,
           count: placed.count,
+          guaranteed: placed.guaranteed,
           ...(placed.collection ? { collection: true } : {}),
         })),
       yellowSign: [],

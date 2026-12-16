@@ -157,8 +157,9 @@ const warhammerGroupFilters = (universe: typeof warhammer40k, deck: string): TGr
     rows: [
       {
         label: "Status effect",
+        // Prefixed: HEALING is both a damage type and a status effect.
         buttons: universe.statusEffects.map((st) => ({
-          key: st.key,
+          key: `status-${st.key}`,
           label: st.label,
           icon: st.image!,
           tip: `Recipes with a weapon that applies ${st.label}`,

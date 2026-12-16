@@ -22,6 +22,11 @@ describe("Warhammer filter rows and stages", () => {
       }
     });
 
+    it(`${key}: group filter keys are unique across rows`, () => {
+      const keys = chart.groupFilters!.flatMap((f) => f.rows.flatMap((r) => r.buttons.map((b) => b.key)));
+      expect(new Set(keys).size).toBe(keys.length);
+    });
+
     it(`${key}: every stage item is on the chart`, () => {
       expect(chart.stages!.length).toBeGreaterThan(0);
       for (const stage of chart.stages!) {

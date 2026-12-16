@@ -1703,21 +1703,117 @@
   },
   "arcanas": [
     {
-      "id": 5001,
-      "name": "VIII - The God-Emperor",
-      "description": "Gain +1 Redeployment at level 2, 20 and 40. Every time a Redeployment is consumed, you become Frenzied for 10 seconds and the following stats are increased: Wounds, Strength, Skill, Reload, Aura.",
-      "silo": "w40k",
+      "id": 6005,
+      "name": "0 - The Realm of Ulgu",
+      "description": "Gain +2 Reroll, Skip and Banish. Sustain and Strength are increased. These increases are reduced for every follower you have. At critical wounds, all enemies become Battle Shocked and you become Hastened for 10 seconds.",
+      "silo": "aos",
       "items": [
-        "WS_REDEPLOYMENT"
+        "WS_SUSTAIN",
+        "WS_STRENGTH"
       ]
     },
     {
-      "id": 5006,
-      "name": "IX - Daemon",
-      "description": "Gives +2 Skip, Banish and Reroll. Gain Corruption every level. Corruption slightly reduces Reload stat and increases Skill and Move stats.",
-      "silo": "w40k",
+      "id": 6009,
+      "name": "I - Dracothian",
+      "description": "Increases the chance of inflicting status effects on enemies, their duration and their damage by 20%. Level 1 Weapons gain +3 Attacks.",
+      "silo": "aos",
+      "items": [
+        "WS_ATTACKS"
+      ]
+    },
+    {
+      "id": 6008,
+      "name": "II - The Twin-Tailed Comet",
+      "description": "Attacks against Gloomspite Gitz enemies have a chance to deal double damage. Double Tithe and inflicts the Cursed Status Effect while above 50% Wounds. Doubles Veterancy and inflicts the Blessed Status Effect while below 50% Wounds.",
+      "silo": "aos",
+      "items": [
+        "WS_TITHE",
+        "WS_WOUNDS",
+        "WS_VETERANCY"
+      ]
+    },
+    {
+      "id": 6001,
+      "name": "VI - Glimmerlust",
+      "description": "Increases the chance of finding a Collectathon pickup. +25% Tithe. Currency heals you. Healing pickups award currency instead of healing. Gain the Bleeding status effect if you do not pick up any currency for 1 minute.",
+      "silo": "aos",
       "items": [
         "WS_TITHE"
+      ]
+    },
+    {
+      "id": 6003,
+      "name": "VIII - The Eightpoints",
+      "description": "-120% Skill. If you have any Status Effects, you are also Frenzied. Strength, Wounds, and Corruption increase every level.",
+      "silo": "aos",
+      "items": [
+        "WS_SKILL",
+        "WS_STRENGTH",
+        "WS_WOUNDS",
+        "WS_CORRUPTION"
+      ]
+    },
+    {
+      "id": 6002,
+      "name": "X - The Anvil of Apotheosis",
+      "description": "Attacks against Chaos enemies have a chance to deal double damage. Gain +1 Redeployment at level 2, 20 and 40. Every time a Redeployment is consumed, you become Blessed and the following stats are increased: Save, Strength, Sustain and Skill.",
+      "silo": "aos",
+      "items": [
+        "WS_REDEPLOYMENT",
+        "WS_SAVES",
+        "WS_STRENGTH",
+        "WS_SUSTAIN",
+        "WS_SKILL"
+      ]
+    },
+    {
+      "id": 6010,
+      "name": "XIII - Cursed Skies",
+      "description": "You ignore terrain and gain +10% Move. All enemies have a chance to spawn Poisoned. Gain +1% Corruption every level.",
+      "silo": "aos",
+      "items": [
+        "WS_MOVE",
+        "WS_CORRUPTION"
+      ]
+    },
+    {
+      "id": 6004,
+      "name": "XIV - The Necroquake",
+      "description": "Attacks against Skaven enemies have a chance to deal double damage. Spawns an Endless Spell and increases Sustain every minute. Endless Spells are easier to find. Endless Spells may trigger a second time after expiring.",
+      "silo": "aos",
+      "items": [
+        "WS_SUSTAIN"
+      ]
+    },
+    {
+      "id": 6007,
+      "name": "XVI - The Realm of Ghyran",
+      "description": "Healing is doubled. You are immune to Bleeding, Burning, Cursed, Poisoned, Slowed, Stunned, and Vulnerable status effects. Gain additional Wounds, Toughness and Corruption every level. All enemy bosses have the Healing status effect.",
+      "silo": "aos",
+      "items": [
+        "WS_WOUNDS",
+        "WS_TOUGHNESS",
+        "WS_CORRUPTION"
+      ]
+    },
+    {
+      "id": 5003,
+      "name": "0 - The Fool",
+      "description": "Increases the chance of finding a Collectathon pickup. Triggers a Collectathon on Critical HP once per Redeployment. Any currency collected has a chance to heal or increase Corruption.",
+      "silo": "w40k",
+      "items": [
+        "WS_REDEPLOYMENT",
+        "WS_CORRUPTION"
+      ]
+    },
+    {
+      "id": 5009,
+      "name": "I - Galaxy",
+      "description": "Emit Warp Rifts within Aura range. The character starts gaining +1% Range every level.",
+      "silo": "w40k",
+      "items": [
+        "WS_AURA",
+        "WS_RANGE"
       ]
     },
     {
@@ -1726,8 +1822,34 @@
       "description": "Attacks against Tyranid enemies have a chance to deal double damage. Range and Skill increase by 2% every level. Move decreases by 2% every level.",
       "silo": "w40k",
       "items": [
-        "WS_SKILL",
         "WS_RANGE",
+        "WS_SKILL",
+        "WS_MOVE"
+      ]
+    },
+    {
+      "id": 5001,
+      "name": "VIII - The God-Emperor",
+      "description": "Gain +1 Redeployment at level 2, 20 and 40. Every time a Redeployment is consumed, you become Frenzied for 10 seconds and the following stats are increased: Wounds, Strength, Skill, Reload, Aura.",
+      "silo": "w40k",
+      "items": [
+        "WS_REDEPLOYMENT",
+        "WS_WOUNDS",
+        "WS_STRENGTH",
+        "WS_SKILL",
+        "WS_RELOAD",
+        "WS_AURA"
+      ]
+    },
+    {
+      "id": 5006,
+      "name": "IX - Daemon",
+      "description": "Gives +2 Skip, Banish and Reroll. Gain Corruption every level. Corruption slightly reduces Reload stat and increases Skill and Move stats.",
+      "silo": "w40k",
+      "items": [
+        "WS_CORRUPTION",
+        "WS_RELOAD",
+        "WS_SKILL",
         "WS_MOVE"
       ]
     },
@@ -1737,6 +1859,8 @@
       "description": "Attacks against Ork enemies have a chance to deal double damage. Melee weapons gain +15% Range, +20% Knockback, Strength and +25% base damage.",
       "silo": "w40k",
       "items": [
+        "WS_RANGE",
+        "WS_STRENGTH",
         "WS_40K_CHAINSWORD",
         "WS_40K_EVISCERATORCHAINSWORD",
         "WS_40K_POWER_FIST",
@@ -1753,42 +1877,13 @@
       ]
     },
     {
-      "id": 5009,
-      "name": "I - Galaxy",
-      "description": "Emit Warp Rifts within Aura range. The character starts gaining +1% Range every level.",
+      "id": 5004,
+      "name": "XIV - The Young Warrior",
+      "description": "Gives +5 Rerolls. Gives +10% Veterancy and -5% Reload for each follower. Laud Hailers are easier to find.",
       "silo": "w40k",
       "items": [
-        "WS_AURA"
-      ]
-    },
-    {
-      "id": 6001,
-      "name": "VI - Glimmerlust",
-      "description": "Increases the chance of finding a Collectathon pickup. +25% Tithe. Currency heals you. Healing pickups award currency instead of healing. Gain the Bleeding status effect if you do not pick up any currency for 1 minute.",
-      "silo": "aos",
-      "items": [
-        "WS_TITHE"
-      ]
-    },
-    {
-      "id": 6002,
-      "name": "X - The Anvil of Apotheosis",
-      "description": "Attacks against Chaos enemies have a chance to deal double damage. Gain +1 Redeployment at level 2, 20 and 40. Every time a Redeployment is consumed, you become Blessed and the following stats are increased: Save, Strength, Sustain and Skill.",
-      "silo": "aos",
-      "items": [
-        "WS_REDEPLOYMENT"
-      ]
-    },
-    {
-      "id": 6003,
-      "name": "VIII - The Eightpoints",
-      "description": "-120% Skill. If you have any Status Effects, you are also Frenzied. Strength, Wounds, and Corruption increase every level.",
-      "silo": "aos",
-      "items": [
-        "WS_STRENGTH",
-        "WS_SKILL",
-        "WS_TOUGHNESS",
-        "WS_WOUNDS"
+        "WS_VETERANCY",
+        "WS_RELOAD"
       ]
     }
   ],
@@ -1799,37 +1894,21 @@
       "silo": "w40k",
       "items": [
         {
-          "key": "WS_TOUGHNESS",
-          "count": 1,
-          "collection": true
-        },
-        {
           "key": "WS_SUSTAIN",
           "count": 1,
-          "collection": true
-        },
-        {
-          "key": "WS_RELOAD",
-          "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_AURA",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
-        },
-        {
-          "key": "WS_STRENGTH",
-          "count": 1
         },
         {
           "key": "WS_NULN_OIL",
-          "count": 1
-        },
-        {
-          "key": "WS_RANGE",
           "count": 1,
-          "collection": true
+          "guaranteed": 1
         }
       ]
     },
@@ -1841,26 +1920,31 @@
         {
           "key": "WS_CHANCE",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_SAVES",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_ATTACKS",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_MOVE",
           "count": 2,
+          "guaranteed": 2,
           "collection": true
         },
         {
           "key": "WS_D6_DICE",
-          "count": 1
+          "count": 1,
+          "guaranteed": 1
         }
       ]
     },
@@ -1871,25 +1955,30 @@
       "items": [
         {
           "key": "WS_NULN_OIL",
-          "count": 1
+          "count": 1,
+          "guaranteed": 1
         },
         {
           "key": "WS_TOUGHNESS",
-          "count": 1
+          "count": 1,
+          "guaranteed": 1
         },
         {
           "key": "WS_SKILL",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_SUSTAIN",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_WOUNDS",
-          "count": 1
+          "count": 1,
+          "guaranteed": 1
         }
       ]
     },
@@ -1901,20 +1990,24 @@
         {
           "key": "WS_MOVE",
           "count": 2,
+          "guaranteed": 2,
           "collection": true
         },
         {
           "key": "WS_ABILITY",
-          "count": 1
+          "count": 1,
+          "guaranteed": 1
         },
         {
           "key": "WS_CORRUPTION",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_WOUNDS",
-          "count": 1
+          "count": 1,
+          "guaranteed": 1
         }
       ]
     },
@@ -1925,21 +2018,25 @@
       "items": [
         {
           "key": "WS_40K_CODEX_ASTARTES",
-          "count": 1
+          "count": 1,
+          "guaranteed": 1
         },
         {
           "key": "WS_REDEPLOYMENT",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_40K_STORM_EAGLE_ROCKET",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_VETERANCY",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         }
       ]
@@ -1952,94 +2049,113 @@
         {
           "key": "WS_ATTACKS",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_RELOAD",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_SAVES",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_AURA",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_RANGE",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_MOVE",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_VETERANCY",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_CHANCE",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_INVULNERABILITY",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_SKILL",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_TOUGHNESS",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_TITHE",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_WOUNDS",
-          "count": 1
+          "count": 1,
+          "guaranteed": 1
         },
         {
           "key": "WS_SUSTAIN",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_CORRUPTION",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_REDEPLOYMENT",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_40K_STORM_EAGLE_ROCKET",
-          "count": 1
+          "count": 1,
+          "guaranteed": 0
         },
         {
           "key": "WS_ABILITY",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_STRENGTH",
-          "count": 1
+          "count": 1,
+          "guaranteed": 1
         }
       ]
     },
@@ -2051,30 +2167,36 @@
         {
           "key": "WS_ATTACKS",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_INVULNERABILITY",
-          "count": 1
+          "count": 1,
+          "guaranteed": 1
         },
         {
           "key": "WS_RANGE",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_TITHE",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_CHANCE",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_D6_DICE",
-          "count": 1
+          "count": 1,
+          "guaranteed": 1
         }
       ]
     },
@@ -2086,35 +2208,42 @@
         {
           "key": "WS_RELOAD",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_SUSTAIN",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_TOUGHNESS",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_MOVE",
           "count": 2,
+          "guaranteed": 2,
           "collection": true
         },
         {
           "key": "WS_INVULNERABILITY",
-          "count": 1
+          "count": 1,
+          "guaranteed": 1
         },
         {
           "key": "WS_RANGE",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_NULN_OIL",
-          "count": 1
+          "count": 1,
+          "guaranteed": 1
         }
       ]
     },
@@ -2126,28 +2255,34 @@
         {
           "key": "WS_STRENGTH",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_CHANCE",
-          "count": 1
+          "count": 1,
+          "guaranteed": 1
         },
         {
           "key": "WS_AOS_MASTER_RUNE",
-          "count": 1
+          "count": 1,
+          "guaranteed": 1
         },
         {
           "key": "WS_D6_DICE",
-          "count": 1
+          "count": 1,
+          "guaranteed": 1
         },
         {
           "key": "WS_RANGE",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_ATTACKS",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         }
       ]
@@ -2160,25 +2295,30 @@
         {
           "key": "WS_SUSTAIN",
           "count": 2,
+          "guaranteed": 2,
           "collection": true
         },
         {
           "key": "WS_TOUGHNESS",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_CORRUPTION",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_NULN_OIL",
-          "count": 1
+          "count": 1,
+          "guaranteed": 1
         },
         {
           "key": "WS_ABILITY",
-          "count": 1
+          "count": 1,
+          "guaranteed": 1
         }
       ]
     },
@@ -2189,15 +2329,18 @@
       "items": [
         {
           "key": "WS_WOUNDS",
-          "count": 1
+          "count": 1,
+          "guaranteed": 1
         },
         {
           "key": "WS_MOVE",
-          "count": 1
+          "count": 1,
+          "guaranteed": 1
         },
         {
           "key": "WS_SKILL",
-          "count": 1
+          "count": 1,
+          "guaranteed": 1
         }
       ]
     },
@@ -2209,25 +2352,30 @@
         {
           "key": "WS_TITHE",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_CORRUPTION",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_REDEPLOYMENT",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_CHANCE",
-          "count": 1
+          "count": 1,
+          "guaranteed": 0
         },
         {
           "key": "WS_SAVES",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         }
       ]
@@ -2240,90 +2388,108 @@
         {
           "key": "WS_TITHE",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_STRENGTH",
-          "count": 1
+          "count": 1,
+          "guaranteed": 1
         },
         {
           "key": "WS_RELOAD",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_VETERANCY",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_SKILL",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_AURA",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_ABILITY",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_CORRUPTION",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_TOUGHNESS",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_REDEPLOYMENT",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_RANGE",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_CHANCE",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_SAVES",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_INVULNERABILITY",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_SUSTAIN",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_MOVE",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_ATTACKS",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_WOUNDS",
-          "count": 1
+          "count": 1,
+          "guaranteed": 1
         }
       ]
     },
@@ -2334,26 +2500,31 @@
       "items": [
         {
           "key": "WS_D6_DICE",
-          "count": 1
+          "count": 1,
+          "guaranteed": 1
         },
         {
           "key": "WS_VETERANCY",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_CHANCE",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_SAVES",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         },
         {
           "key": "WS_TITHE",
           "count": 1,
+          "guaranteed": 1,
           "collection": true
         }
       ]
@@ -2365,7 +2536,8 @@
       "items": [
         {
           "key": "WS_AOS_NULL_PENDANT",
-          "count": 1
+          "count": 1,
+          "guaranteed": 1
         }
       ]
     }

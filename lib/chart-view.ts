@@ -144,6 +144,10 @@ export function buildChartView(chart: TChart, clicks?: ReadonlyMap<string, TClic
   }
 
   const groupFilters = chart.groupFilters ?? [];
+  // Button keys share one map (the filter index's groups) and the saved selections.
+  const groupKeys = groupFilters.flatMap((f) => f.rows.flatMap((r) => r.buttons.map((b) => b.key)));
+  const duplicate = groupKeys.find((k, i) => groupKeys.indexOf(k) !== i);
+  if (duplicate) throw new Error(`${chart.key}: group filter key ${duplicate} is used twice`);
   const popular = chart.tracked && clicks?.size ? clicks : undefined;
   const filterIndex = buildFilterIndex(evolutions, itemList, {
     groups: Object.fromEntries(
