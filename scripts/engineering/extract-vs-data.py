@@ -26,7 +26,8 @@ Stage maps are Addressables prefabs, one bundle each. Items sit under the map's
 `Scripts` layer as objects whose first MonoBehaviour holds a type and a game id
 ("Weapon" "POWER"; passives are "Weapon" too, "Yellow" "SILVER" is a Yellow
 Sign item) and whose second holds Tiled properties as name/type/value strings
-(chance, requiresDLC, requiresCollection, guards). Other layers (ADV_*) belong
+(chance, requiresDLC, requiresCollection, requiresItem, guards; spawnQuantity
+is the guards' count, not the item's). Other layers (ADV_*) belong
 to Adventures and are skipped. Which bundle a stage loads is decided in game
 code, so STAGE_MAPS lists it by hand; see the comment there.
 
@@ -348,6 +349,9 @@ def stage_rows(data_dir: Path, platform: Path, terms: dict, item_by_id: dict) ->
                 item["dlc"] = CODENAME_DLC[props["requiresDLC"]]
             if props.get("requiresCollection") == "true":
                 item["collection"] = True
+            if "requiresItem" in props:
+                relic = props["requiresItem"]
+                item["relic"] = terms.get(f"itemLang/{{{relic}}}name", relic)
         if not items:
             sys.exit(f"{key} ({name}): no chart items on its map")
         note = f" (not on the chart: {', '.join(sorted(skipped))})" if skipped else ""

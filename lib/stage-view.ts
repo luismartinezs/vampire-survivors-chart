@@ -29,6 +29,7 @@ export function stageItemTip(name: string, item: TStageItem): string {
     else parts.push(`${where}: ${item.guaranteed} always there, ${chance} may spawn`);
   }
   if (item.dlc) parts.push(`needs ${DLC_LABELS[item.dlc].full}`);
+  if (item.relic) parts.push(`needs the ${item.relic} relic`);
   if (item.collection) parts.push("only once unlocked");
   return parts.length ? `${name}: ${parts.join("; ")}` : name;
 }

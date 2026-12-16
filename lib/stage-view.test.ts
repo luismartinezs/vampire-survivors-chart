@@ -21,5 +21,8 @@ describe("stageItemTip", () => {
         collection: true,
       })
     ).toBe("108 Responsive Prayers: needs Legacy of the Bloodmoon; only once unlocked");
+    expect(
+      stageItemTip("Epi Head", { key: "epiHead", count: 1, guaranteed: 1, relic: "Serpent Gate" })
+    ).toBe("Epi Head: needs the Serpent Gate relic");
   });
 });

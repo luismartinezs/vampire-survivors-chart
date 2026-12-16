@@ -31,6 +31,8 @@ export type TStageItem = {
   dlc?: TDlc;
   /** Spawns only once the item is in the Collection. */
   collection?: boolean;
+  /** Spawns only with this relic (its English name). */
+  relic?: string;
 };
 
 export type TStage = {
