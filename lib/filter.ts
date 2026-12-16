@@ -42,14 +42,24 @@ export type TFilterEvo = {
   wi: number[];
   /** Every item element (search matching). */
   all: number[];
+  /** Damage tags of its weapons, base or evolved (Tags filter). Omitted when none. */
+  tg?: string[];
+};
+
+/** Build-time extras for the index. */
+export type TFilterIndexOptions = {
+  /** Item name -> the game's damage tags (FIRE, BLOOD, HELL). */
+  tags?: ReadonlyMap<string, readonly string[]>;
+  /** Evolution id -> clicks, most recent window first then all-time (Sort by Popularity). */
+  popularity?: ReadonlyMap<number, readonly [recent: number, total: number]>;
 };
 
 export type TFilterIndex = {
   /** Item names, indexed by item number. */
   names: string[];
   evos: TFilterEvo[];
-  /** Evolution ids in display order, for each sort mode. */
-  order: { natural: number[]; byPassive: number[] };
+  /** Evolution ids in display order, for each sort mode (byPopularity only with click data). */
+  order: { natural: number[]; byPassive: number[]; byPopularity?: number[] };
   /** Result item -> id of the evolution that produces it. */
   byResult: Record<number, number>;
   /** Result item -> its ingredient items. */
@@ -61,6 +71,10 @@ export type TFilterState = {
   selectedPassives: ReadonlySet<number>;
   selectedWeapons: ReadonlySet<number>;
   sortByPassive: boolean;
+  /** Wins over sortByPassive; ignored when the index has no popularity order. */
+  sortByPopularity?: boolean;
+  /** Damage tags: when any is selected, only evolutions with one of them are eligible. */
+  selectedTags?: ReadonlySet<string>;
   passivesShowDerivedRecipes: boolean;
   weaponsShowDerivedRecipes: boolean;
 };
@@ -185,7 +199,26 @@ function sortByPassive(evolutions: TWeaponEvolution[]): TWeaponEvolution[] {
   });
 }
 
-export function buildFilterIndex(evolutions: TWeaponEvolution[], items: TItem[]): TFilterIndex {
+/**
+ * Most clicked first: clicks in the recent window, then all-time clicks; ties
+ * (and evolutions without data) keep the natural order.
+ */
+function sortByPopularity(
+  evolutions: TWeaponEvolution[],
+  popularity: ReadonlyMap<number, readonly [number, number]>
+): TWeaponEvolution[] {
+  const clicks = (e: TWeaponEvolution) => popularity.get(e.id) ?? [0, 0];
+  return evolutions
+    .map((e, i) => ({ e, i, c: clicks(e) }))
+    .sort((a, b) => b.c[0] - a.c[0] || b.c[1] - a.c[1] || a.i - b.i)
+    .map(({ e }) => e);
+}
+
+export function buildFilterIndex(
+  evolutions: TWeaponEvolution[],
+  items: TItem[],
+  options: TFilterIndexOptions = {}
+): TFilterIndex {
   const names = items.map((item) => item.name);
   const itemIndex = new Map(names.map((name, i) => [name, i]));
   const itemLookup = new Map(items.map((item) => [item.name, item]));
@@ -209,6 +242,11 @@ export function buildFilterIndex(evolutions: TWeaponEvolution[], items: TItem[])
     isPickableWeapon,
     (item) => item.type === "weapon"
   );
+
+  const tagsOf = (weaponNames: string[]) => {
+    const tags = new Set(weaponNames.flatMap((name) => options.tags?.get(name) ?? []));
+    return tags.size ? { tg: [...tags].sort() } : {};
+  };
 
   const evos = evolutions.map((evolution): TFilterEvo => {
     const elements = evolution.elements.filter(isItem).map((el) => el.item);
@@ -238,6 +276,7 @@ export function buildFilterIndex(evolutions: TWeaponEvolution[], items: TItem[])
       dw: toIdx(derivedWeapons),
       wi: toIdx(weaponElements),
       all: toIdx(elements.map((item) => item.name)),
+      ...tagsOf(weaponElements),
     };
   });
 
@@ -252,6 +291,9 @@ export function buildFilterIndex(evolutions: TWeaponEvolution[], items: TItem[])
     order: {
       natural: evolutions.map((e) => e.id),
       byPassive: sortByPassive(evolutions).map((e) => e.id),
+      ...(options.popularity?.size
+        ? { byPopularity: sortByPopularity(evolutions, options.popularity).map((e) => e.id) }
+        : {}),
     },
     byResult,
     deps,
@@ -262,8 +304,13 @@ const intersects = (list: number[], set: ReadonlySet<number>) => list.some((i) =
 
 export function filterEvolutions(index: TFilterIndex, state: TFilterState): TFilterResult {
   const evoById = new Map(index.evos.map((e) => [e.id, e]));
-  const order = state.sortByPassive ? index.order.byPassive : index.order.natural;
-  const isEligible = (evo: TFilterEvo) => !evo.dlc || state.selectedDlcs.has(evo.dlc);
+  const order =
+    (state.sortByPopularity && index.order.byPopularity) ||
+    (state.sortByPassive ? index.order.byPassive : index.order.natural);
+  const tagsOn = (state.selectedTags?.size ?? 0) > 0;
+  const isEligible = (evo: TFilterEvo) =>
+    (!evo.dlc || state.selectedDlcs.has(evo.dlc)) &&
+    (!tagsOn || (evo.tg ?? []).some((tag) => state.selectedTags!.has(tag)));
 
   const passivesOn = state.selectedPassives.size > 0;
   const weaponsOn = state.selectedWeapons.size > 0;

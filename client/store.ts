@@ -24,6 +24,8 @@ const MIGRATIONS: Record<number, (state: TPersisted) => TPersisted> = {
 export type TEvolutionControls = {
   sortByPassive: boolean;
   selectedDlcs: string[];
+  /** Damage tags (FIRE, BLOOD, HELL); none selected shows every recipe. */
+  selectedTags: string[];
   selectedPassives: string[];
   selectedWeapons: string[];
 };
@@ -48,6 +50,7 @@ export function defaultState(allDlcs: string[]): TPersisted {
     evolutionControls: {
       sortByPassive: false,
       selectedDlcs: [...allDlcs],
+      selectedTags: [],
       selectedPassives: [],
       selectedWeapons: [],
     },
@@ -68,6 +71,7 @@ function merge(defaults: TPersisted, stored: Partial<TPersisted>): TPersisted {
     evolutionControls: {
       sortByPassive: bool(c.sortByPassive, d.sortByPassive),
       selectedDlcs: isStringArray(c.selectedDlcs) ? c.selectedDlcs : d.selectedDlcs,
+      selectedTags: isStringArray(c.selectedTags) ? c.selectedTags : d.selectedTags,
       selectedPassives: isStringArray(c.selectedPassives) ? c.selectedPassives : d.selectedPassives,
       selectedWeapons: isStringArray(c.selectedWeapons) ? c.selectedWeapons : d.selectedWeapons,
     },

@@ -114,3 +114,36 @@ describe("filterEvolutions: DLCs and ordering", () => {
     );
   });
 });
+
+describe("filterEvolutions: damage tags", () => {
+  const tagged = buildFilterIndex(evolutions, Object.values(items), {
+    tags: new Map([
+      ["Fire Wand", ["FIRE"]],
+      ["Hellfire", ["FIRE", "HELL"]],
+      ["Pentagram", ["HELL"]],
+    ]),
+  });
+  const results = (tags: string[]) =>
+    filterEvolutions(tagged, {
+      selectedDlcs: new Set(Object.keys(DLC_LABELS)),
+      selectedPassives: new Set(),
+      selectedWeapons: new Set(),
+      selectedTags: new Set(tags),
+      sortByPassive: false,
+      passivesShowDerivedRecipes: false,
+      weaponsShowDerivedRecipes: false,
+    }).filtered.map((id) => resultName(byId.get(id)!));
+
+  it("shows every recipe when no tag is selected", () => {
+    expect(results([]).length).toBe(evolutions.length);
+  });
+
+  it("keeps recipes with a weapon of any selected tag, base or evolved", () => {
+    const fire = results(["FIRE"]);
+    const hell = results(["HELL"]);
+    expect(fire).toContain("Hellfire");
+    expect(fire).not.toContain("Gorgeous Moon");
+    expect(hell).toEqual(expect.arrayContaining(["Gorgeous Moon", "Hellfire"]));
+    expect(new Set(results(["FIRE", "HELL"]))).toEqual(new Set([...fire, ...hell]));
+  });
+});

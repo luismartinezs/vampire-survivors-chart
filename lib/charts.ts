@@ -11,6 +11,7 @@ import { weapons } from "@/data/weapons";
 import { ageOfSigmar, warhammer40k } from "@/data/warhammer";
 import { aos, w40k } from "@/data/constants";
 import { VS_DLCS } from "@/data/game-order";
+import { TAGS, itemTags } from "@/data/game-data";
 import type { TDlc, TItem, TLegendNote, TWeaponEvolution } from "@/data/types";
 
 export type TChart = {
@@ -36,7 +37,11 @@ export type TChart = {
   notes?: TLegendNote[];
   /** Files whose last commit dates the chart's content (sitemap lastmod, JSON-LD dateModified). */
   sources: string[];
+  /** Damage-tag filter row: the tags, and each item's tags by item name. */
+  tags?: { defs: readonly TTagDef[]; byItem: ReadonlyMap<string, readonly string[]> };
 };
+
+export type TTagDef = { key: string; label: string; icon: string };
 
 const WARHAMMER_SOURCES = ["data/warhammer.json", "data/warhammer.ts"];
 
@@ -76,7 +81,19 @@ export const CHARTS: TChart[] = [
       miracleOfMultiplication: weapons.miracleOfMultiplication.image,
       penshinFatcha: weapons.penshinFatcha.image,
     },
-    sources: ["data/evolutions.ts", "data/items.ts", "data/passives.ts", "data/weapons.ts"],
+    sources: [
+      "data/evolutions.ts",
+      "data/items.ts",
+      "data/passives.ts",
+      "data/weapons.ts",
+      "data/vs-tags.json",
+    ],
+    tags: {
+      defs: TAGS,
+      byItem: new Map(
+        Object.entries(itemTags).map(([key, tags]) => [(weapons[key] ?? passives[key])!.name, tags])
+      ),
+    },
   },
   warhammerChart(
     "w40k",

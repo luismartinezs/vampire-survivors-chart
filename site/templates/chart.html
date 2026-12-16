@@ -16,17 +16,24 @@
 {% block content %}
 {%- set chart = load_data(path="data/chart-" ~ extra.chart ~ ".json") -%}
 <div id="chart" class="max-w-(--breakpoint-2xl) mx-auto py-4 2xl:px-0 px-1 sm:px-2 md:px-4">
-  {#- Sort + DLC row -#}
+  {#- DLC row, damage-tag row, sort row -#}
   <div class="flex flex-col items-center gap-1 sm:gap-2 mb-2 sm:mb-4">
-    <div class="flex flex-wrap gap-1 sm:gap-2 justify-end items-center">
-      {#- A chart with a single DLC has nothing to toggle. -#}
-      {%- if chart.dlcs | length > 1 %}
-      <div class="flex flex-wrap gap-1 sm:gap-2 justify-end items-center">
-        {%- for dlc in chart.dlcs %}
-        <button type="button" class="{{ dlc.cls }}" data-dlc-toggle="{{ dlc.key }}"><span class="sm:hidden">{{ dlc.short }}</span><span class="hidden sm:inline">{{ dlc.full }}</span></button>
-        {%- endfor %}
-      </div>
-      {%- endif %}
+    {#- A chart with a single DLC has nothing to toggle. -#}
+    {%- if chart.dlcs | length > 1 %}
+    <div class="flex flex-wrap gap-1 sm:gap-2 justify-center items-center">
+      {%- for dlc in chart.dlcs %}
+      <button type="button" class="{{ dlc.cls }}" data-dlc-toggle="{{ dlc.key }}"><span class="sm:hidden">{{ dlc.short }}</span><span class="hidden sm:inline">{{ dlc.full }}</span></button>
+      {%- endfor %}
+    </div>
+    {%- endif %}
+    {%- if chart.tags | length > 0 %}
+    <div class="flex flex-wrap gap-1 sm:gap-2 justify-center items-center" role="group" aria-label="Damage type">
+      {%- for tag in chart.tags %}
+      <button type="button" class="{{ tag.cls }}" data-tag-toggle="{{ tag.key }}" aria-pressed="false" data-tip="Recipes with a {{ tag.label }} weapon"><span class="ico block h-[18px] w-[72px] sm:h-[27px] sm:w-[108px] {{ tag.icon }}" role="img" aria-label="{{ tag.label }}"></span></button>
+      {%- endfor %}
+    </div>
+    {%- endif %}
+    <div class="flex flex-wrap gap-1 sm:gap-2 justify-center items-center">
       <button type="button" class="{{ chart.sortCls }}" data-action="sort">Sort by Passive</button>
     </div>
   </div>

@@ -41,6 +41,7 @@ const excludedEl = $("#evos-excluded");
 const separatorEl = $("#excluded-sep");
 const cardEls = new Map($$("#evos [data-id]").map((el) => [Number(el.dataset.id), el]));
 const dlcButtons = $$("[data-dlc-toggle]");
+const tagButtons = $$("[data-tag-toggle]");
 const sortButton = $("[data-action=sort]");
 const weaponButtons = $$("[data-controls=w] [data-t]");
 const passiveButtons = $$("[data-controls=p] [data-t]");
@@ -117,6 +118,11 @@ function toggleDlc(dlc: string) {
   commit({ ...state, evolutionControls: { ...c, selectedDlcs } });
 }
 
+function toggleTag(tag: string) {
+  const c = controls();
+  commit({ ...state, evolutionControls: { ...c, selectedTags: toggled(c.selectedTags, tag) } });
+}
+
 function toggleItem(t: number) {
   const c = controls();
   const name = nameOf(t);
@@ -167,10 +173,14 @@ function render() {
   const selectedPassives = toItems(c.selectedPassives);
   const selectedWeapons = toItems(c.selectedWeapons);
 
+  // Only tags this page offers: a tag saved on another chart must not empty this one.
+  const selectedTags = new Set(c.selectedTags.filter((tag) => index.tags.some((d) => d.key === tag)));
+
   const { filtered, excluded } = filterEvolutions(index, {
     selectedDlcs,
     selectedPassives,
     selectedWeapons,
+    selectedTags,
     sortByPassive: c.sortByPassive,
     passivesShowDerivedRecipes: state.passivesShowDerivedRecipes,
     weaponsShowDerivedRecipes: state.weaponsShowDerivedRecipes,
@@ -189,6 +199,12 @@ function render() {
     setClass(button, dlc.cls[selectedDlcs.has(dlc.key) ? 1 : 0]);
   }
   setClass(sortButton, index.sortCls[c.sortByPassive ? 1 : 0]);
+  for (const [i, button] of tagButtons.entries()) {
+    const tag = index.tags[i];
+    const on = selectedTags.has(tag.key);
+    setClass(button, tag.cls[on ? 1 : 0]);
+    button.setAttribute("aria-pressed", String(on));
+  }
 
   for (const button of weaponButtons) {
     const t = Number(button.dataset.t);
@@ -468,6 +484,9 @@ document.addEventListener("click", (e) => {
 
   const dlcButton = target.closest<HTMLElement>("[data-dlc-toggle]");
   if (dlcButton) return toggleDlc(dlcButton.dataset.dlcToggle!);
+
+  const tagButton = target.closest<HTMLElement>("[data-tag-toggle]");
+  if (tagButton) return toggleTag(tagButton.dataset.tagToggle!);
 
   const control = target.closest<HTMLElement>("[data-controls] [data-t]");
   if (control) {

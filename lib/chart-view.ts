@@ -38,6 +38,8 @@ export type TClientIndex = TFilterIndex & {
   /** Reset-weapons / reset-passives buttons ("selected" when nothing is selected). */
   resetCls: TToggleClasses;
   sortCls: TToggleClasses;
+  /** Damage-tag toggles, in display order. */
+  tags: { key: string; cls: TToggleClasses }[];
   /** Collapsible header: [closed, open]. */
   collapsibleCls: TToggleClasses;
 };
@@ -71,6 +73,14 @@ const collapsibleHeader = (open: boolean) =>
       : "rounded-[8px] sm:rounded-[12px]"
   );
 
+/** Damage-tag toggle around its badge: dimmed until selected. */
+const TAG_BASE =
+  "rounded border p-0.5 sm:p-1 transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white/70";
+const TAG_TOGGLE: TToggleClasses = [
+  cn(TAG_BASE, "border-primary-700 opacity-70 hover:opacity-100"),
+  cn(TAG_BASE, "border-white/80 bg-white/10 opacity-100"),
+];
+
 const cardClass = (dlc: TDlc) =>
   cn(
     "cursor-pointer rounded border p-1 text-left transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white/70 sm:p-2",
@@ -83,7 +93,7 @@ export function buildChartView(chart: TChart) {
   const { evolutions, weapons, passives, items: itemList, dlcs: dlcKeys } = chart;
   // Items and evolutions without a DLC belong to the first one (Base Game on the VS chart).
   const mainDlc = dlcKeys[0];
-  const filterIndex = buildFilterIndex(evolutions, itemList);
+  const filterIndex = buildFilterIndex(evolutions, itemList, { tags: chart.tags?.byItem });
   const t = new Map(itemList.map((item, i) => [item.name, i]));
   const itemNo = (item: TItem) => t.get(item.name)!;
 
@@ -147,6 +157,7 @@ export function buildChartView(chart: TChart) {
     controlCls,
     resetCls,
     sortCls: toggle("min-h-[30px] px-2", mainDlc),
+    tags: (chart.tags?.defs ?? []).map((tag) => ({ key: tag.key, cls: TAG_TOGGLE })),
     collapsibleCls: [collapsibleHeader(false), collapsibleHeader(true)],
   };
 
@@ -159,6 +170,7 @@ export function buildChartView(chart: TChart) {
       cls: client.dlcs.find((d) => d.key === key)!.cls[1],
     })),
     sortCls: client.sortCls[0],
+    tags: (chart.tags?.defs ?? []).map((tag) => ({ ...tag, cls: TAG_TOGGLE[0] })),
     resetCls: resetCls[1],
     collapsible: { closed: client.collapsibleCls[0], open: client.collapsibleCls[1] },
     weapons: Object.values(weapons)

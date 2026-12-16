@@ -20,6 +20,7 @@ try {
     (c.sortByPassive ||
       c.selectedPassives?.length ||
       c.selectedWeapons?.length ||
+      c.selectedTags?.length ||
       (c.selectedDlcs && c.selectedDlcs.length < Number(dlcs)) ||
       collapsed?.["collapsible-Weapons-open"] === true ||
       collapsed?.["collapsible-Passives-open"] === false)
