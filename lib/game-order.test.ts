@@ -6,7 +6,7 @@ import { weapons } from "@/data/weapons";
 
 describe("game order", () => {
   it("places every Vampire Survivors weapon and passive", () => {
-    // Fails after adding an item: re-run scripts/engineering/extract-vs-order.py.
+    // Fails after adding an item: re-run scripts/engineering/extract-vs-data.py.
     expect(missingGameOrder(weapons)).toEqual([]);
     expect(missingGameOrder(passives)).toEqual([]);
   });

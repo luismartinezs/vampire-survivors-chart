@@ -8,4 +8,4 @@ How to add new weapons, passives or evolutions
   - make sure to increment the id, do not repeat ids
 - Give every new weapon and passive the next free id in @data/ids.ts (append-only)
 - Re-run the order extractor so the new items get their place (the build fails until they have one):
-  `uv run --no-project --with UnityPy==1.25.4 scripts/engineering/extract-vs-order.py "<game dir>"`
+  `uv run --no-project --with UnityPy==1.25.4 scripts/engineering/extract-vs-data.py "<game dir>"`

@@ -3,7 +3,7 @@
  * game's own order: the order of entries in its weapon tables (WEAPON_DATA and
  * one weaponData_<codename> per DLC), where each base weapon is followed by its
  * evolution. data/vs-game-order.json records each record key's place in those
- * tables; scripts/engineering/extract-vs-order.py regenerates it from a Steam
+ * tables; scripts/engineering/extract-vs-data.py regenerates it from a Steam
  * install. Re-run it after adding items: an item missing from it fails the build.
  *
  * Within that order the chart keeps its DLC blocks (VS_DLCS): Base Game items

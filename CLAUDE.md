@@ -19,8 +19,9 @@ pnpm test       # Vitest (filter logic)
 ./scripts/engineering/native-pixel-size.py --css <file.css> # Shrink upscaled sprites already in a CSS file
 ./scripts/engineering/get-classes.sh <file.css>             # Extract CSS classes
 
-# Vampire Survivors item order: data/vs-game-order.json from a Steam install (re-run after adding items or a game update)
-uv run --no-project --with UnityPy==1.25.4 scripts/engineering/extract-vs-order.py "<game dir>"
+# Vampire Survivors game data from a Steam install: item order (data/vs-game-order.json), damage tags (data/vs-tags.json),
+# items on each stage's map (data/vs-stages.json). Re-run after adding items or a game update
+uv run --no-project --with UnityPy==1.25.4 scripts/engineering/extract-vs-data.py "<game dir>"
 
 # Warhammer Survivors: data/warhammer.json, styles/warhammer/items.css, site/static/logos/ from a Steam install (needs cwebp)
 uv run --no-project --with UnityPy==1.25.4 --with Pillow scripts/engineering/extract-warhammer.py "<game dir>"

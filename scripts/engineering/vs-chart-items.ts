@@ -1,7 +1,7 @@
 /**
  * Prints the Vampire Survivors chart's weapons and passives as JSON
  * ({ weapons: [[key, name, dlc]], passives: [...] }), in source order.
- * Read by extract-vs-order.py to match record keys to game ids.
+ * Read by extract-vs-data.py to match record keys to game ids.
  */
 import { passives } from "@/data/passives";
 import { weapons } from "@/data/weapons";

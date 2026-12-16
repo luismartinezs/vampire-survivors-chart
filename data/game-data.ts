@@ -1,0 +1,46 @@
+/**
+ * Vampire Survivors data read from the game files by
+ * scripts/engineering/extract-vs-data.py: each item's damage tags, and the
+ * items placed on each stage's map. Both are keyed by record key (data/*.ts).
+ */
+
+import tagsFile from "./vs-tags.json";
+import stagesFile from "./vs-stages.json";
+import type { TDlc } from "./types";
+
+/** The game's damage tags, in the game's order. Icons: styles/tags.css (from the wiki). */
+export const TAGS = [
+  { key: "FIRE", label: "Fire", icon: "icon-tag-fire" },
+  { key: "BLOOD", label: "Blood", icon: "icon-tag-blood" },
+  { key: "HELL", label: "Hell", icon: "icon-tag-hell" },
+] as const;
+
+export type TTag = (typeof TAGS)[number]["key"];
+
+/** Record key -> damage tags. Items without tags are absent. */
+export const itemTags = tagsFile.items as Record<string, TTag[]>;
+
+export type TStageItem = {
+  /** Record key. */
+  key: string;
+  /** Spots on the map. */
+  count: number;
+  /** Spots that always spawn; the rest have a chance. */
+  guaranteed: number;
+  /** Spawns only when this DLC is installed. */
+  dlc?: TDlc;
+  /** Spawns only once the item is in the Collection. */
+  collection?: boolean;
+};
+
+export type TStage = {
+  key: string;
+  name: string;
+  dlc: TDlc;
+  items: TStageItem[];
+  /** Record keys of the items that appear with the Yellow Sign relic. */
+  yellowSign: string[];
+};
+
+/** Stages with chart items on their map, in the game's stage order per DLC. */
+export const stages = stagesFile.stages as TStage[];

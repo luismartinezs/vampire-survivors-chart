@@ -128,7 +128,7 @@ async function buildData(trackUrl: string) {
   const unplaced = [...missingGameOrder(weapons), ...missingGameOrder(passives)];
   if (unplaced.length) {
     throw new Error(
-      `not in data/vs-game-order.json: ${unplaced.join(", ")}. Run scripts/engineering/extract-vs-order.py`
+      `not in data/vs-game-order.json: ${unplaced.join(", ")}. Run scripts/engineering/extract-vs-data.py`
     );
   }
   for (const chart of CHARTS) {
