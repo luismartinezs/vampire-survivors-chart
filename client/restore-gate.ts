@@ -18,6 +18,7 @@ try {
   if (
     c &&
     (c.sortByPassive ||
+      c.sortByPopularity ||
       c.selectedPassives?.length ||
       c.selectedWeapons?.length ||
       c.selectedTags?.length ||

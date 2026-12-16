@@ -32,7 +32,13 @@ import { weapons } from "@/data/weapons";
 import { buildChartView } from "@/lib/chart-view";
 import { CHARTS } from "@/lib/charts";
 import { buildLlmsTxt } from "@/lib/llms";
-import { fetchRawStats, parseRawStats, shapeStats, type TStatsResponse } from "@/lib/stats";
+import {
+  evolutionClicks,
+  fetchRawStats,
+  parseRawStats,
+  shapeStats,
+  type TStatsResponse,
+} from "@/lib/stats";
 import { buildStatsView } from "@/lib/stats-view";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
@@ -131,15 +137,17 @@ async function buildData(trackUrl: string) {
       `not in data/vs-game-order.json: ${unplaced.join(", ")}. Run scripts/engineering/extract-vs-data.py`
     );
   }
+  // Stats first: the tracked chart sorts by its click counts (Sort by Popularity).
+  const raw = await loadStats(trackUrl);
+  const popularity = raw ? evolutionClicks(raw.totals) : undefined;
   for (const chart of CHARTS) {
-    const view = buildChartView(chart);
+    const view = buildChartView(chart, chart.tracked ? popularity : undefined);
     writeJson(`chart-${chart.key}.json`, view.page);
     writeJson(`chart-client-${chart.key}.json`, view.client);
   }
 
   writeFileSync(path.join(SITE, "static", LLMS_TXT), buildLlmsTxt(CHARTS, SITE_URL));
 
-  const raw = await loadStats(trackUrl);
   const stats = raw ? shapeStats(raw.totals) : null;
   writeJson("stats.json", buildStatsView(stats, new Date()));
   if (raw) writeFileSync(path.join(ASSETS_DIR, "..", STATS_SNAPSHOT), JSON.stringify(raw));

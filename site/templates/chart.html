@@ -35,6 +35,9 @@
     {%- endif %}
     <div class="flex flex-wrap gap-1 sm:gap-2 justify-center items-center">
       <button type="button" class="{{ chart.sortCls }}" data-action="sort">Sort by Passive</button>
+      {%- if chart.hasPopularity %}
+      <button type="button" class="{{ chart.sortCls }}" data-action="sort-popularity" data-tip="Most clicked recipes on this site in the last two weeks first">Sort by Popularity</button>
+      {%- endif %}
     </div>
   </div>
 

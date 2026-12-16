@@ -147,3 +147,43 @@ describe("filterEvolutions: damage tags", () => {
     expect(new Set(results(["FIRE", "HELL"]))).toEqual(new Set([...fire, ...hell]));
   });
 });
+
+describe("filterEvolutions: popularity", () => {
+  const [a, b, c] = evolutions.slice(-3).map((e) => e.id);
+  const ranked = buildFilterIndex(evolutions, Object.values(items), {
+    popularity: new Map([
+      [a, [5, 10]],
+      [b, [9, 9]],
+      [c, [5, 400]],
+    ]),
+  });
+  const order = (sortByPopularity: boolean, sortByPassive = false) =>
+    filterEvolutions(ranked, {
+      selectedDlcs: new Set(Object.keys(DLC_LABELS)),
+      selectedPassives: new Set(),
+      selectedWeapons: new Set(),
+      sortByPassive,
+      sortByPopularity,
+      passivesShowDerivedRecipes: false,
+      weaponsShowDerivedRecipes: false,
+    }).filtered;
+
+  it("puts recent clicks first, all-time clicks break ties, the rest keep their order", () => {
+    const sorted = order(true);
+    expect(sorted.slice(0, 3)).toEqual([b, c, a]);
+    expect(sorted.slice(3)).toEqual(order(false).filter((id) => ![a, b, c].includes(id)));
+  });
+
+  it("wins over the passive sort, and is ignored without click data", () => {
+    expect(order(true, true).slice(0, 3)).toEqual([b, c, a]);
+    expect(filterEvolutions(index, {
+      selectedDlcs: new Set(Object.keys(DLC_LABELS)),
+      selectedPassives: new Set(),
+      selectedWeapons: new Set(),
+      sortByPassive: false,
+      sortByPopularity: true,
+      passivesShowDerivedRecipes: false,
+      weaponsShowDerivedRecipes: false,
+    }).filtered).toEqual(index.order.natural);
+  });
+});

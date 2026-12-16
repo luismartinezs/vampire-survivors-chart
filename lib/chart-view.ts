@@ -13,7 +13,12 @@ import { PASSIVE_IDS, WEAPON_IDS, DLC_IDS } from "@/data/ids";
 import type { TDlc, TItem } from "@/data/types";
 import type { TChart } from "@/lib/charts";
 import { DLC_LABELS, dlcClasses } from "@/lib/dlc";
-import { buildFilterIndex, isPickableWeapon, type TFilterIndex } from "@/lib/filter";
+import {
+  buildFilterIndex,
+  isPickableWeapon,
+  type TFilterIndex,
+  type TFilterIndexOptions,
+} from "@/lib/filter";
 import { cn } from "@/lib/utils";
 import { getWikiHref } from "@/lib/wiki";
 
@@ -89,11 +94,14 @@ const cardClass = (dlc: TDlc) =>
     "hover:bg-white/10"
   );
 
-export function buildChartView(chart: TChart) {
+export function buildChartView(chart: TChart, popularity?: TFilterIndexOptions["popularity"]) {
   const { evolutions, weapons, passives, items: itemList, dlcs: dlcKeys } = chart;
   // Items and evolutions without a DLC belong to the first one (Base Game on the VS chart).
   const mainDlc = dlcKeys[0];
-  const filterIndex = buildFilterIndex(evolutions, itemList, { tags: chart.tags?.byItem });
+  const filterIndex = buildFilterIndex(evolutions, itemList, {
+    tags: chart.tags?.byItem,
+    popularity,
+  });
   const t = new Map(itemList.map((item, i) => [item.name, i]));
   const itemNo = (item: TItem) => t.get(item.name)!;
 
@@ -170,6 +178,7 @@ export function buildChartView(chart: TChart) {
       cls: client.dlcs.find((d) => d.key === key)!.cls[1],
     })),
     sortCls: client.sortCls[0],
+    hasPopularity: Boolean(filterIndex.order.byPopularity),
     tags: (chart.tags?.defs ?? []).map((tag) => ({ ...tag, cls: TAG_TOGGLE[0] })),
     resetCls: resetCls[1],
     collapsible: { closed: client.collapsibleCls[0], open: client.collapsibleCls[1] },

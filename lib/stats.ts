@@ -114,6 +114,20 @@ export function parseRawStats(data: unknown): TStatsResponse | null {
 }
 
 /** Pure transform from the Worker's raw response into the page's view model. */
+/**
+ * Evolution card clicks by evolution id: [last 14 days, all time]. The recent
+ * window leads so the order follows what players look up now (new DLC recipes
+ * climb within days); all-time clicks break ties.
+ */
+export function evolutionClicks(totals: TRawTotal[]): Map<number, [number, number]> {
+  const clicks = new Map<number, [number, number]>();
+  for (const row of totals) {
+    const m = /^e(\d+)$/.exec(row.event);
+    if (m) clicks.set(Number(m[1]), [row.d_last7 + row.d_prev7, row.total]);
+  }
+  return clicks;
+}
+
 export function shapeStats(totals: TRawTotal[]): TStats {
   const dlcs = rank(totals, "dlc");
   const weapons = rank(totals, "weapon");

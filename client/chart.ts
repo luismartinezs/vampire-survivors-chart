@@ -43,6 +43,8 @@ const cardEls = new Map($$("#evos [data-id]").map((el) => [Number(el.dataset.id)
 const dlcButtons = $$("[data-dlc-toggle]");
 const tagButtons = $$("[data-tag-toggle]");
 const sortButton = $("[data-action=sort]");
+/** Absent without click data (stats unavailable at build) and on untracked charts. */
+const popularityButton = document.querySelector<HTMLElement>("[data-action=sort-popularity]");
 const weaponButtons = $$("[data-controls=w] [data-t]");
 const passiveButtons = $$("[data-controls=p] [data-t]");
 const resetWeaponsButton = $("[data-action=reset-w]");
@@ -182,6 +184,7 @@ function render() {
     selectedWeapons,
     selectedTags,
     sortByPassive: c.sortByPassive,
+    sortByPopularity: c.sortByPopularity,
     passivesShowDerivedRecipes: state.passivesShowDerivedRecipes,
     weaponsShowDerivedRecipes: state.weaponsShowDerivedRecipes,
   });
@@ -198,7 +201,10 @@ function render() {
     const dlc = index.dlcs[i];
     setClass(button, dlc.cls[selectedDlcs.has(dlc.key) ? 1 : 0]);
   }
-  setClass(sortButton, index.sortCls[c.sortByPassive ? 1 : 0]);
+  // A saved popularity sort on a build without click data falls back to the passive sort.
+  const byPopularity = c.sortByPopularity && Boolean(index.order.byPopularity);
+  setClass(sortButton, index.sortCls[c.sortByPassive && !byPopularity ? 1 : 0]);
+  if (popularityButton) setClass(popularityButton, index.sortCls[byPopularity ? 1 : 0]);
   for (const [i, button] of tagButtons.entries()) {
     const tag = index.tags[i];
     const on = selectedTags.has(tag.key);
@@ -449,7 +455,15 @@ function runAction(action: string, el: HTMLElement) {
   const c = controls();
   switch (action) {
     case "sort":
-      return commit({ ...state, evolutionControls: { ...c, sortByPassive: !c.sortByPassive } });
+      return commit({
+        ...state,
+        evolutionControls: { ...c, sortByPassive: !c.sortByPassive, sortByPopularity: false },
+      });
+    case "sort-popularity":
+      return commit({
+        ...state,
+        evolutionControls: { ...c, sortByPopularity: !c.sortByPopularity, sortByPassive: false },
+      });
     case "collapse": {
       const title = el.closest<HTMLElement>("[data-collapsible]")!.dataset.collapsible!;
       const key = collapsibleKey(title);
