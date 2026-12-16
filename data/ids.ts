@@ -337,6 +337,10 @@ export const WEAPON_IDS: Record<string, number> = {
   fireStall: 322,
   shimmeringSands: 323,
   roadToHeaven: 324,
+  garneton: 325,
+  martHello: 326,
+  carnagonHeart: 327,
+  hammerDah: 328,
 };
 
 export const PASSIVE_IDS: Record<string, number> = {

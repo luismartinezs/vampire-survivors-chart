@@ -144,6 +144,14 @@ const baseWeapons: Record<string, Omit<TItem, "type" | "dlc">> = {
     name: "Chaos Rune",
     image: "icon-Chaos_Rune",
   },
+  garneton: {
+    name: "Garneton",
+    image: "icon-Garneton",
+  },
+  martHello: {
+    name: "Mart-Hello",
+    image: "icon-Mart-Hello",
+  },
 };
 
 const lotmWeapons: Record<string, Omit<TItem, "type" | "dlc">> = {
@@ -834,6 +842,14 @@ const _evolvedWeapons: Record<string, Omit<TItem, "type">> = ensureWikiPaths(
     kyraStones: {
       name: "Kyra-Stones",
       image: "icon-Kyra-Stones",
+    },
+    carnagonHeart: {
+      name: "Carnagon Heart",
+      image: "icon-Carnagon_Heart",
+    },
+    hammerDah: {
+      name: "Hammer-Dah",
+      image: "icon-Hammer-Dah",
     },
     festiveWind: {
       name: "Festive Winds",

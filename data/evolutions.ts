@@ -224,6 +224,26 @@ const baseEvolutions: TWeaponEvolution[] = [
     ],
   },
   {
+    id: 152,
+    elements: [
+      { item: items.garneton },
+      "+",
+      { item: items.spinach, tags: ["max"] },
+      "=",
+      { item: items.carnagonHeart },
+    ],
+  },
+  {
+    id: 153,
+    elements: [
+      { item: items.martHello },
+      "+",
+      { item: items.parm_aegis, tags: ["max"] },
+      "=",
+      { item: items.hammerDah },
+    ],
+  },
+  {
     id: 22,
     elements: [
       { item: items.santa_javelin },
