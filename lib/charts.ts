@@ -1,3 +1,4 @@
+import { WIKI_BASE_URL } from "@/lib/wiki";
 /**
  * Every evolution chart the site renders. Each one becomes a page that
  * site/templates/chart.html renders from data/chart-<key>.json (the content
@@ -50,6 +51,9 @@ export type TGroupButton = {
   label: string;
   icon: string;
   tip: string;
+  /** Shown in the drawer when the button is clicked, under a link to the wiki. */
+  description: string;
+  href: string;
   /** Item names. */
   items: string[];
 };
@@ -65,11 +69,19 @@ export type TGroupFilter = {
 
 const nameOf = (key: string) => (weapons[key] ?? passives[key])!.name;
 
+/** "XIV - Jaws of a Golden Sky" -> the wiki page "Jaws_of_a_Golden_Sky_(XIV)". */
+const arcanaWikiPath = (name: string) => {
+  const [numeral, title] = name.split(" - ");
+  return `${title} (${numeral})`.replaceAll(" ", "_");
+};
+
 const arcanaButton = (arcana: (typeof arcanas)[number]): TGroupButton => ({
   key: `a${arcana.id}`,
   label: arcana.name,
   icon: `icon-arcana-${arcana.id}`,
   tip: `${arcana.name}: ${arcana.description}`,
+  description: arcana.description,
+  href: `${WIKI_BASE_URL}/${arcanaWikiPath(arcana.name)}`,
   items: arcana.items.map(nameOf),
 });
 
@@ -86,6 +98,8 @@ const vsGroupFilters: TGroupFilter[] = [
           label: tag.label,
           icon: tag.icon,
           tip: `Recipes with a ${tag.label} weapon`,
+          description: `Keeps the recipes with a weapon that deals ${tag.label} damage.`,
+          href: `${WIKI_BASE_URL}/${tag.label}_damage`,
           items: Object.entries(itemTags)
             .filter(([, tags]) => tags.includes(tag.key))
             .map(([key]) => nameOf(key)),

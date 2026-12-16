@@ -28,6 +28,8 @@ const track = (ev: TTrackEvent) => {
   if (index.tracked) sendEvent(ev);
 };
 let drawerItems: number[] = [];
+/** The tag or arcana button clicked last, when the drawer shows it instead of items. */
+let drawerGroup: HTMLElement | null = null;
 let drawerOpen = false;
 let searchMatches: Set<number> | null = null;
 /** Searchable group buttons (arcanas) whose own name matches the search. */
@@ -82,6 +84,7 @@ const drawerEl = $("#drawer");
 const drawerPanel = $("[data-panel]", drawerEl);
 const drawerList = $("[data-list]", drawerEl);
 const drawerRow = $<HTMLTemplateElement>("#drawer-row");
+const drawerGroupRow = document.querySelector<HTMLTemplateElement>("#drawer-group-row");
 const settingsModal = $("#settings-modal");
 const settingsToggle = $("#settings-toggle");
 const settingsPing = $("#settings-ping");
@@ -250,7 +253,7 @@ function render() {
     const picked = selectedGroups[i];
     for (const button of groupButtons.get(f.field) ?? []) {
       const on = picked.has(button.dataset.groupToggle!);
-      setClass(button, f.cls[on ? 2 : picked.size > 0 ? 0 : 1]);
+      setClass(button, f.cls[on ? 1 : 0]);
       button.setAttribute("aria-pressed", String(on));
       if (f.searchable) {
         // Searching keeps arcanas named like the query or listing a matched item; picked ones stay.
@@ -416,10 +419,33 @@ placeLoadout();
 function openDrawer(items: number[]) {
   if (!state.isRecipeDrawerEnabled) return;
   drawerItems = items.filter((t) => kindOf(t) !== "m");
+  drawerGroup = null;
   drawerOpen = true;
+  drawerPanel.setAttribute("aria-label", "Recipe");
   buildDrawerRows();
   // Only the drawer changed; skip re-filtering the chart.
   renderDrawer(toItems(controls().selectedPassives), toItems(controls().selectedWeapons));
+}
+
+/** Shows a tag or arcana in the drawer: a checkbox to pick it, its wiki link and what it does. */
+function openGroupDrawer(button: HTMLElement) {
+  if (!state.isRecipeDrawerEnabled || !drawerGroupRow) return;
+  drawerItems = [];
+  drawerGroup = button;
+  drawerOpen = true;
+  const name = button.getAttribute("aria-label")!;
+  drawerPanel.setAttribute("aria-label", name);
+  const row = drawerGroupRow.content.firstElementChild!.cloneNode(true) as HTMLElement;
+  const [checkbox, iconEl, text] = Array.from(row.children) as HTMLElement[];
+  checkbox.dataset.groupKey = button.dataset.groupToggle!;
+  checkbox.dataset.groupField = button.dataset.groupField!;
+  checkbox.setAttribute("aria-label", `Filter by ${name}`);
+  iconEl.className = `${iconEl.className} ${button.firstElementChild!.className}`;
+  const link = text.querySelector("a")!;
+  link.href = button.dataset.href!;
+  link.textContent = name;
+  text.querySelector("p")!.textContent = button.dataset.desc!;
+  drawerList.replaceChildren(row);
 }
 
 function buildDrawerRows() {
@@ -455,11 +481,14 @@ const DRAWER_OPEN = "pointer-events-auto translate-y-0 opacity-100";
 const DRAWER_CLOSED = "pointer-events-none translate-y-4 opacity-0";
 
 function renderDrawer(selectedPassives: Set<number>, selectedWeapons: Set<number>) {
-  drawerEl.hidden = !state.isRecipeDrawerEnabled || drawerItems.length === 0;
+  drawerEl.hidden = !state.isRecipeDrawerEnabled || (drawerItems.length === 0 && !drawerGroup);
   if (drawerEl.hidden) return;
   drawerPanel.classList.remove(...(drawerOpen ? DRAWER_CLOSED : DRAWER_OPEN).split(" "));
   drawerPanel.classList.add(...(drawerOpen ? DRAWER_OPEN : DRAWER_CLOSED).split(" "));
   drawerPanel.setAttribute("aria-hidden", String(!drawerOpen));
+  for (const checkbox of $$<HTMLInputElement>("input[data-group-key]", drawerList)) {
+    checkbox.checked = drawerGroup?.getAttribute("aria-pressed") === "true";
+  }
   for (const checkbox of $$<HTMLInputElement>("input[data-t]", drawerList)) {
     const t = Number(checkbox.dataset.t);
     checkbox.checked = kindOf(t) === "p" ? selectedPassives.has(t) : selectedWeapons.has(t);
@@ -600,6 +629,7 @@ document.addEventListener("click", (e) => {
   const groupButton = target.closest<HTMLElement>("[data-group-toggle]");
   if (groupButton) {
     const field = groupButton.dataset.groupField as TClientIndex["groupFilters"][number]["field"];
+    openGroupDrawer(groupButton);
     return toggleGroup(field, groupButton.dataset.groupToggle!);
   }
 
@@ -626,6 +656,10 @@ document.addEventListener("change", (e) => {
   const input = e.target as HTMLInputElement;
   if (input.dataset.setting) return applySetting(input.dataset.setting, input.checked);
   if (input.closest("#drawer") && input.dataset.t) toggleItem(Number(input.dataset.t));
+  if (input.closest("#drawer") && input.dataset.groupKey) {
+    const field = input.dataset.groupField as TClientIndex["groupFilters"][number]["field"];
+    toggleGroup(field, input.dataset.groupKey);
+  }
 });
 
 document.addEventListener("keydown", (e) => {

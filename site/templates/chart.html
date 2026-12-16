@@ -26,15 +26,22 @@
       {%- endfor %}
     </div>
     {%- endif %}
-    {#- Group filters: damage-tag badges, then arcana and darkana cards. Bare
-        icons, no border; client/chart.ts dims the unpicked ones once one is picked. -#}
-    {%- for row in chart.groupRows %}
-    <div class="flex flex-wrap justify-center items-center gap-1 sm:gap-1.5" role="group" aria-label="{{ row.label }}">
-      {%- for button in row.buttons %}
-      <button type="button" class="{{ button.cls }}" data-group-toggle="{{ button.key }}" data-group-field="{{ row.field }}" aria-pressed="false" aria-label="{{ button.label }}" data-tip="{{ button.tip }}"><span class="{{ button.icon }}" aria-hidden="true"></span></button>
+    {#- Group filters on one line: damage-tag badges | arcana cards | darkana
+        cards (dividers from sm up; on phones the line wraps). Bare icons in full
+        color; client/chart.ts outlines the picked ones and shows the last one
+        clicked in the drawer. -#}
+    {%- if chart.groupRows | length > 0 %}
+    <div class="flex flex-wrap justify-center items-center gap-x-2 gap-y-1.5 sm:gap-x-3">
+      {%- for row in chart.groupRows %}
+      {%- if not loop.first %}<span class="hidden h-9 w-px bg-primary-500/60 sm:block" aria-hidden="true"></span>{% endif %}
+      <div class="flex flex-wrap justify-center items-center gap-1 sm:gap-1.5" role="group" aria-label="{{ row.label }}">
+        {%- for button in row.buttons %}
+        <button type="button" class="{{ button.cls }}" data-group-toggle="{{ button.key }}" data-group-field="{{ row.field }}" aria-pressed="false" aria-label="{{ button.label }}" data-tip="{{ button.tip }}" data-desc="{{ button.description }}" data-href="{{ button.href }}"><span class="{{ button.icon }}" aria-hidden="true"></span></button>
+        {%- endfor %}
+      </div>
       {%- endfor %}
     </div>
-    {%- endfor %}
+    {%- endif %}
     <div class="flex flex-wrap gap-1 sm:gap-2 justify-center items-center">
       <button type="button" class="{{ chart.sortCls }}" data-action="sort">Sort by Passive</button>
       {%- if chart.hasPopularity %}
@@ -46,7 +53,7 @@
         show in the loadout line. -#}
     {%- if chart.stagePicker %}
     <div class="flex items-center gap-1.5">
-      <label for="stage-input" class="text-xs sm:text-sm text-primary-200">Items on stage</label>
+      <label for="stage-input" class="text-xs sm:text-sm text-primary-200">Stage</label>
       <div class="relative" data-combobox>
         <input id="stage-input" type="text" role="combobox" aria-autocomplete="both" aria-expanded="false" aria-controls="stage-listbox" autocomplete="off" spellcheck="false" placeholder="Pick a stage" class="w-44 sm:w-52 rounded border border-primary-700 bg-primary-900 py-1 pl-2 pr-12 text-xs sm:text-sm text-white placeholder:text-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-400">
         <button type="button" id="stage-clear" aria-label="Clear stage" class="absolute right-6 top-1/2 -translate-y-1/2 p-0.5 text-primary-400 hover:text-white" hidden>
@@ -214,6 +221,18 @@
       <span class="ico block relative size-[1.4rem] sm:size-7" role="img"></span>
       <a target="_blank" rel="noreferrer noopener" class="text-sm font-medium text-slate-50 underline-offset-2 hover:underline"></a>
       <span class="text-sm font-medium text-slate-200"></span>
+    </li>
+  </template>
+  {#- The drawer's row for a clicked tag or arcana: pick it, read what it does. -#}
+  <template id="drawer-group-row">
+    {#- Bottom padding on phones keeps the text clear of the fixed corner buttons. -#}
+    <li class="flex items-start gap-2 pb-14 sm:gap-3 sm:pb-0">
+      <input type="checkbox" class="mt-1 size-4 shrink-0 cursor-pointer accent-primary-400 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white/60">
+      <span class="shrink-0" aria-hidden="true"></span>
+      <div class="min-w-0 max-w-md">
+        <a target="_blank" rel="noreferrer noopener" class="text-sm font-medium text-slate-50 underline-offset-2 hover:underline"></a>
+        <p class="mt-0.5 text-xs text-slate-200 sm:text-sm"></p>
+      </div>
     </li>
   </template>
 </div>

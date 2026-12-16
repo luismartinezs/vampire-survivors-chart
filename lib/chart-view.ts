@@ -52,7 +52,8 @@ export type TClientIndex = TFilterIndex & {
   groupFilters: {
     field: TGroupFilter["field"];
     keys: string[];
-    cls: [string, string, string];
+    /** [idle, picked]. */
+    cls: [string, string];
     /** The search box also filters these buttons (arcanas), by name or listed item. */
     searchable: boolean;
   }[];
@@ -90,16 +91,15 @@ const collapsibleHeader = (open: boolean) =>
   );
 
 /**
- * Group filter buttons are bare badges and cards, no border: all bright while
- * nothing is picked, then the picked ones get a 1px white outline (no layout
- * shift) and the rest go grey and dim.
+ * Group filter buttons are bare badges and cards, no border, always in full
+ * color (color is how the cards tell apart). A picked one gets a 1px white
+ * outline, 1px off the edge so it shows against the cards' white frames.
  */
 const GROUP_BASE =
-  "cursor-pointer transition duration-150 focus-visible:ring-2 focus-visible:ring-white/70";
-const GROUP_TOGGLE: [string, string, string] = [
-  cn(GROUP_BASE, "opacity-35 grayscale hover:opacity-75 hover:grayscale-0"),
-  cn(GROUP_BASE, "hover:brightness-125"),
-  cn(GROUP_BASE, "outline outline-white"),
+  "cursor-pointer transition duration-150 hover:brightness-125 focus-visible:ring-2 focus-visible:ring-white/70";
+const GROUP_TOGGLE: [string, string] = [
+  GROUP_BASE,
+  cn(GROUP_BASE, "outline outline-offset-1 outline-white"),
 ];
 
 /** Badge and card sizes: tags at the badge's native 72x18, arcana cards (56x80) at half size. */
@@ -229,8 +229,10 @@ export function buildChartView(chart: TChart, clicks?: ReadonlyMap<string, TClic
           key: b.key,
           label: b.label,
           tip: b.tip,
+          description: b.description,
+          href: b.href,
           icon: cn(GROUP_ICON[f.look], b.icon),
-          cls: GROUP_TOGGLE[1],
+          cls: GROUP_TOGGLE[0],
         })),
       }))
     ),
