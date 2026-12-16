@@ -57,7 +57,7 @@
         </button>
         <ul id="stage-listbox" role="listbox" aria-label="Stages" class="absolute left-0 top-full z-30 mt-1 max-h-72 w-64 overflow-y-auto rounded border border-primary-600 bg-primary-900 py-1 text-xs sm:text-sm shadow-lg" hidden>
           {%- for option in chart.stagePicker.options %}
-          <li id="stage-option-{{ option.key }}" role="option" data-value="{{ option.key }}" data-label="{{ option.name }}" class="flex cursor-pointer items-baseline justify-between gap-2 px-2 py-1 text-white hover:bg-primary-700 aria-selected:bg-primary-600"><span>{{ option.name }}</span><span class="text-[0.65rem] text-primary-300">{{ option.dlc }}</span></li>
+          <li id="stage-option-{{ option.key }}" role="option" data-value="{{ option.key }}" data-label="{{ option.name }}" class="flex cursor-pointer items-baseline justify-between gap-2 px-2 py-1 text-white hover:bg-primary-700 aria-selected:bg-primary-600"><span>{{ option.name }}</span><span class="text-[0.65rem] text-primary-300" aria-hidden="true">{{ option.dlc }}</span></li>
           {%- endfor %}
         </ul>
       </div>
@@ -69,7 +69,7 @@
   <div class="sticky top-0 z-20 bg-primary-800 py-2">
     <div class="relative">
       {{ <icon name="search" cls="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-primary-400 pointer-events-none" /> }}
-      <input id="search" type="text" placeholder="Search" aria-label="Search items, arcanas and darkanas" autocomplete="off" class="w-full pl-10 pr-10 py-2 bg-primary-900 border border-primary-700 rounded-md text-sm text-white placeholder:text-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-400 focus:border-primary-400">
+      <input id="search" type="text" placeholder="Search" aria-label="{{ chart.searchLabel }}" autocomplete="off" class="w-full pl-10 pr-10 py-2 bg-primary-900 border border-primary-700 rounded-md text-sm text-white placeholder:text-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-400 focus:border-primary-400">
       <button type="button" id="search-clear" hidden aria-label="Clear search" class="absolute right-3 top-1/2 -translate-y-1/2 text-primary-400 hover:text-white">
         {{ <icon name="x" cls="size-4" /> }}
       </button>

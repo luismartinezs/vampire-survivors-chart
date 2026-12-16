@@ -234,6 +234,9 @@ export function buildChartView(chart: TChart, clicks?: ReadonlyMap<string, TClic
         })),
       }))
     ),
+    searchLabel: groupFilters.some((f) => f.look === "arcana")
+      ? "Search items, arcanas and darkanas"
+      : "Search items",
     stagePicker: chart.stages
       ? buildStageView(chart.stages, (key) => (weapons[key] ?? passives[key])!)
       : null,

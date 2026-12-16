@@ -32,6 +32,8 @@ let drawerOpen = false;
 let searchMatches: Set<number> | null = null;
 /** Searchable group buttons (arcanas) whose own name matches the search. */
 let searchGroups = new Set<string>();
+/** Items whose own name matches the search (searchMatches also holds the found arcanas' items). */
+let searchItemHits = new Set<number>();
 
 // ── DOM ────────────────────────────────────────────────────────────────────
 const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) =>
@@ -257,7 +259,7 @@ function render() {
           searchMatches !== null &&
           !on &&
           !searchGroups.has(key) &&
-          !(index.groups[key] ?? []).some((t) => searchMatches!.has(t));
+          !(index.groups[key] ?? []).some((t) => searchItemHits.has(t));
       }
     }
   }
@@ -536,8 +538,13 @@ async function runSearch() {
   await loadFuse();
   if (searchInput.value !== query) return; // a newer keystroke owns the render
   const hits = fuse!.search(trimmed).map((r) => r.item as { t?: number; g?: string });
-  searchMatches = new Set(hits.flatMap((hit) => (hit.t === undefined ? [] : [hit.t])));
   searchGroups = new Set(hits.flatMap((hit) => (hit.g === undefined ? [] : [hit.g])));
+  searchItemHits = new Set(hits.flatMap((hit) => (hit.t === undefined ? [] : [hit.t])));
+  // An arcana found by name brings its items, so its recipes show too.
+  searchMatches = new Set([
+    ...searchItemHits,
+    ...[...searchGroups].flatMap((g) => index.groups[g] ?? []),
+  ]);
   render();
 }
 

@@ -87,6 +87,7 @@ Icons are CSS background-image classes with base64-encoded lossless WebP data UR
 - Source PNGs (from the wiki) are converted with `convert-to-webp.sh`, then `gen-icons-webp.sh` emits `.icon-{filename}` classes
 - Manual grouping into themed CSS files in `styles/`, each imported by `styles/sprites.css`
 - Only add classes actually referenced by `image:` fields in `data/*.ts`
+- Exception: the arcana cards (`styles/arcanas.css`, written by the extractor) are lossy WebP: painted 56×80 art where lossless doubles the bytes
 
 ### State Management
 

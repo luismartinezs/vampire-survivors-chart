@@ -36,6 +36,8 @@ export function initCombobox(opts: {
   /** Visual focus is in the list (arrows moved it there). */
   let listFocus = false;
   let committed = "";
+  /** What the visitor typed (the filter); the rest of the field is completion. */
+  let typed = "";
 
   const isOpen = () => !listbox.hidden;
 
@@ -53,11 +55,19 @@ export function initCombobox(opts: {
       option.setAttribute("aria-selected", "true");
       option.scrollIntoView({ block: "nearest" });
     }
-    if (listFocus) input.setAttribute("aria-activedescendant", option!.id);
-    else input.removeAttribute("aria-activedescendant");
+    if (listFocus) {
+      input.setAttribute("aria-activedescendant", option!.id);
+      // As in the APG example, the field shows the focused option, typed part unselected.
+      input.value = labelOf(option!);
+      const keep = labelOf(option!).toLowerCase().startsWith(typed.toLowerCase()) ? typed.length : 0;
+      input.setSelectionRange(keep, input.value.length);
+    } else {
+      input.removeAttribute("aria-activedescendant");
+    }
   }
 
   function filter(text: string) {
+    typed = text;
     const prefix = text.toLowerCase();
     shown = options.filter((o) => labelOf(o).toLowerCase().startsWith(prefix));
     for (const option of options) option.hidden = !shown.includes(option);
@@ -89,7 +99,7 @@ export function initCombobox(opts: {
   }
 
   input.addEventListener("input", (e) => {
-    const typed = input.value;
+    typed = input.value;
     filter(typed);
     if (typed === "" || shown.length === 0) {
       highlight(null, false);
@@ -181,12 +191,13 @@ export function initCombobox(opts: {
     input.focus();
   });
 
-  // pointerdown so the option is taken before the input's blur fires.
-  listbox.addEventListener("pointerdown", (e) => {
+  // Pressing the list or the button must not blur the input (its blur would
+  // commit or close first). The choice itself waits for the click, so a
+  // finger that drags to scroll the list picks nothing.
+  for (const el of [listbox, button]) el.addEventListener("mousedown", (e) => e.preventDefault());
+  listbox.addEventListener("click", (e) => {
     const option = (e.target as Element).closest<HTMLElement>("[role=option]");
-    if (!option) return;
-    e.preventDefault();
-    commit(option);
+    if (option) commit(option);
   });
 
   return {
