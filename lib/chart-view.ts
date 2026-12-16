@@ -92,14 +92,15 @@ const collapsibleHeader = (open: boolean) =>
 
 /**
  * Group filter buttons are bare badges and cards, no border, always in full
- * color (color is how the cards tell apart). A picked one gets a 1px white
- * outline, 1px off the edge so it shows against the cards' white frames.
+ * color (color is how the cards tell apart). A picked one gets a 3px gold bar
+ * underneath, like the marker under an active tab; every button keeps room for
+ * it so picking shifts nothing.
  */
 const GROUP_BASE =
-  "cursor-pointer transition duration-150 hover:brightness-125 focus-visible:ring-2 focus-visible:ring-white/70";
+  "relative cursor-pointer pb-[5px] transition duration-150 hover:brightness-125 focus-visible:ring-2 focus-visible:ring-white/70";
 const GROUP_TOGGLE: [string, string] = [
   GROUP_BASE,
-  cn(GROUP_BASE, "outline outline-offset-1 outline-white"),
+  cn(GROUP_BASE, "after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:rounded-sm after:bg-amber-300"),
 ];
 
 /** Badge and card sizes: tags at the badge's native 72x18, arcana cards (56x80) at half size. */
