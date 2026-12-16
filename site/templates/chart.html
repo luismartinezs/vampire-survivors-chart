@@ -92,9 +92,9 @@
         {{ <icon name="x" cls="size-4" /> }}
       </button>
     </div>
-    {#- Below sm, client/chart.ts moves the loadout here: an overlay under the
-        search bar, so it stays in view while scrolling. -#}
-    <div id="loadout-narrow" class="absolute right-0 top-full max-h-[35vh] max-w-full overflow-y-auto rounded-bl-md bg-primary-800 pb-1.5 pl-1.5" hidden></div>
+    {#- Below sm, client/chart.ts moves the loadout here: a full-width band under
+        the search bar (items aligned right), so it stays in view while scrolling. -#}
+    <div id="loadout-narrow" class="absolute inset-x-0 top-full max-h-[35vh] overflow-y-auto bg-primary-800 px-1.5 pb-1.5" hidden></div>
   </div>
 
   {#- Item filter buttons -#}
