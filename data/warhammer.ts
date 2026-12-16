@@ -146,19 +146,14 @@ function universe(key: TUniverse) {
         groups.set(key, [...(groups.get(key) ?? []), item(id).name]);
       }
     }
-    const order = Object.keys(field === "damage" ? data.damageTypes : data.statusEffects);
+    const table = (field === "damage" ? data.damageTypes : data.statusEffects) as Record<
+      string,
+      { label: string; image?: string }
+    >;
+    const order = Object.keys(table);
     return [...groups]
       .sort(([a], [b]) => order.indexOf(a) - order.indexOf(b))
-      .map(([key, names]) =>
-        field === "damage"
-          ? { key, label: data.damageTypes[key as keyof typeof data.damageTypes], items: names }
-          : {
-              key,
-              label: data.statusEffects[key as keyof typeof data.statusEffects].label,
-              image: data.statusEffects[key as keyof typeof data.statusEffects].image,
-              items: names,
-            }
-      );
+      .map(([key, names]) => ({ key, label: table[key].label, image: table[key].image, items: names }));
   };
 
   const arcanas = gameArcanas

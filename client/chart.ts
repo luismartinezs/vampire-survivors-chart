@@ -462,10 +462,11 @@ function openGroupDrawer(button: HTMLElement) {
   checkbox.dataset.groupKey = button.dataset.groupToggle!;
   checkbox.dataset.groupField = button.dataset.groupField!;
   checkbox.setAttribute("aria-label", `Filter by ${name}`);
+  // A badge (icon + name) lends its icon; one with only a name lends nothing.
   const badge = button.firstElementChild!;
-  // A text badge (Warhammer damage types) has no icon; the name beside it says it all.
-  if (badge.textContent) iconEl.remove();
-  else iconEl.className = `${iconEl.className} ${badge.className}`;
+  const icon = badge.textContent ? badge.firstElementChild : badge;
+  if (icon) iconEl.className = `${iconEl.className} ${icon.className}`;
+  else iconEl.remove();
   // Without a page to link to, the name is plain text.
   if (button.dataset.href) (link as HTMLAnchorElement).href = button.dataset.href;
   else link.removeAttribute("href");

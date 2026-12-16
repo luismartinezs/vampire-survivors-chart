@@ -61,11 +61,11 @@ export type TGroupFilter = {
   /** The saved selection (client/store.ts). */
   field: "selectedTags" | "selectedStatuses" | "selectedArcanas";
   /**
-   * How the buttons are drawn: wide damage-tag badges (VS, from the wiki), the
-   * name as a text badge (Warhammer damage types, which have no icon), small
-   * status icons, or arcana cards.
+   * How the buttons are drawn: wide damage-tag badges (VS, from the wiki), a
+   * badge with a small icon and the name (Warhammer damage types and status
+   * effects; a type without an icon shows just its name), or arcana cards.
    */
-  look: "tag" | "text" | "status" | "arcana";
+  look: "tag" | "badge" | "arcana";
   /** The Settings switch that hides the row, and its label there (client/settings.ts). */
   setting: { key: "showDamageTypes" | "showStatusEffects" | "showArcanas"; label: string };
   /** The search box also finds these buttons by name; what to call them in its label. */
@@ -135,7 +135,7 @@ const WARHAMMER_SOURCES = ["data/warhammer.json", "data/warhammer.ts"];
 const warhammerGroupFilters = (universe: typeof warhammer40k, deck: string): TGroupFilter[] => [
   {
     field: "selectedTags",
-    look: "text",
+    look: "badge",
     setting: { key: "showDamageTypes", label: "Damage types" },
     rows: [
       {
@@ -143,7 +143,7 @@ const warhammerGroupFilters = (universe: typeof warhammer40k, deck: string): TGr
         buttons: universe.damageTypes.map((d) => ({
           key: d.key,
           label: d.label,
-          icon: "",
+          icon: d.image ?? "",
           tip: `Recipes with a ${d.label} damage weapon`,
           items: d.items,
         })),
@@ -152,7 +152,7 @@ const warhammerGroupFilters = (universe: typeof warhammer40k, deck: string): TGr
   },
   {
     field: "selectedStatuses",
-    look: "status",
+    look: "badge",
     setting: { key: "showStatusEffects", label: "Status effects" },
     rows: [
       {
@@ -161,7 +161,7 @@ const warhammerGroupFilters = (universe: typeof warhammer40k, deck: string): TGr
         buttons: universe.statusEffects.map((st) => ({
           key: `status-${st.key}`,
           label: st.label,
-          icon: st.image!,
+          icon: st.image ?? "",
           tip: `Recipes with a weapon that applies ${st.label}`,
           items: st.items,
         })),

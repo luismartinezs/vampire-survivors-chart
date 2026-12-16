@@ -14,7 +14,8 @@ both, keeps only the items that take part in an evolution, and writes:
                                  and the chart items placed on each stage's map
   styles/warhammer/items.css     .icon-ws-* classes, lossless WebP data URIs at
                                  native pixel size (same format as gen-icons-webp.sh),
-                                 plus .icon-ws-status-* (the game's status icons)
+                                 plus .icon-ws-status-* (the game's status icons) and
+                                 .icon-ws-damage-* (a frame of each damage type's hit effect)
   styles/warhammer/arcanas.css   .icon-ws-arcana-<id>: the cards, lossy WebP at 56x80
   site/static/logos/<key>.webp   each universe's emblem (white on transparent; the
                                  header tints it with the page theme through a mask)
@@ -447,7 +448,18 @@ def main(game_dir: str) -> None:
         return out
 
     items = {}
-    damage_types: dict[str, str] = {}
+    damage_types: dict[str, dict] = {}
+
+    # A damage type's icon: a frame of the hit effect the game draws when a hit
+    # of that type lands (WS_VFX atlas, VFX_Hit_Fire_1...), the one with the
+    # most total opacity: frame 1 for most, a later one for Holy, whose glow
+    # starts faint. The game has no other art per damage type; Instant Kill and
+    # Healing have no hit effect.
+    def damage_frame(d: str) -> str | None:
+        pattern = re.compile("VFX_Hit_" + "".join(w.capitalize() for w in d.split("_")) + r"_\d+")
+        frames = [n for n in sprites if pattern.fullmatch(n)]
+        opacity = lambda n: sum(pick_sprite(sprites[n], "WS_VFX").image.convert("RGBA").getchannel("A").getdata())
+        return max(frames, key=opacity) if frames else None
     status_effects: dict[str, dict] = {}
     for gid in used:
         e = entries[gid]
@@ -473,7 +485,8 @@ def main(game_dir: str) -> None:
                 label = terms.get(f"damageLang/{{{d}}}name")
                 if not label:
                     sys.exit(f"{gid}: damage type {d} has no English name")
-                damage_types[d] = label
+                frame = damage_frame(d)
+                damage_types[d] = {"label": label, "frame": frame}
             for st in status:
                 # One term is spelled statusLAng.
                 label = terms.get(f"statusLang/{{{st}}}name") or terms.get(f"statusLAng/{{{st}}}name")
@@ -499,7 +512,10 @@ def main(game_dir: str) -> None:
             {
                 "items": items,
                 "evolutions": evolutions,
-                "damageTypes": damage_types,
+                "damageTypes": {
+                    d: {"label": t["label"], **({"image": icon_class(f"WS_DAMAGE_{d}")} if t["frame"] else {})}
+                    for d, t in damage_types.items()
+                },
                 "statusEffects": status_effects,
                 "arcanas": [{k: v for k, v in a.items() if k != "frame"} for a in arcanas],
                 "stages": stages,
@@ -525,6 +541,16 @@ def main(game_dir: str) -> None:
             to_webp(sprite.image, webp, tmp)
             data = base64.b64encode(webp.read_bytes()).decode()
             css.append(f".{icon_class(gid)} {{ background-image: url('data:image/webp;base64,{data}'); }}")
+
+        # Damage type icons: a frame of each type's hit effect (damage_frame).
+        for d, t in damage_types.items():
+            print(f"damage type {t['label']}: icon {t['frame'] or 'none, no hit effect'}")
+            if not t["frame"]:
+                continue
+            webp = Path(tmp) / f"{t['frame']}.webp"
+            to_webp(pick_sprite(sprites[t["frame"]], "WS_VFX").image, webp, tmp)
+            data = base64.b64encode(webp.read_bytes()).decode()
+            css.append(f".{icon_class(f'WS_DAMAGE_{d}')} {{ background-image: url('data:image/webp;base64,{data}'); }}")
 
         # Status effect icons, from the game's WS_StatusIcons atlas.
         for st, effect in status_effects.items():
@@ -567,7 +593,7 @@ def main(game_dir: str) -> None:
         plus = f" + {passives}" if passives else ""
         print(f"[{silos}] {name(evo['weapon'])}{plus} {arrow} {name(evo['result'])}")
     for silo in SILOS.values():
-        print(f"[{silo}] damage types:", ", ".join(sorted({damage_types[d] for i in items.values() if silo in i["silos"] for d in i.get("damage", [])})))
+        print(f"[{silo}] damage types:", ", ".join(sorted({damage_types[d]["label"] for i in items.values() if silo in i["silos"] for d in i.get("damage", [])})))
         print(f"[{silo}] status effects:", ", ".join(sorted({status_effects[st]["label"] for i in items.values() if silo in i["silos"] for st in i.get("status", [])})))
         for a in arcanas:
             if a["silo"] == silo:

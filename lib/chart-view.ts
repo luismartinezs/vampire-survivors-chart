@@ -104,16 +104,17 @@ const GROUP_TOGGLE: [string, string] = [
 ];
 
 /**
- * Badge and card sizes: VS tags at the badge's native 72x18, Warhammer damage
- * types as text badges of the same height, status icons (12-16 px) at 2x from
- * sm up, arcana cards (56x80) at half size.
+ * Badge and card sizes: VS tags at the badge's native 72x18, Warhammer badges
+ * (icon + name) at about the same height, arcana cards (56x80) at half size.
  */
 const GROUP_ICON: Record<TGroupFilter["look"], string> = {
   tag: "ico block h-[18px] w-[72px]",
-  text: "block rounded-sm bg-primary-700 px-1.5 text-xs leading-[18px] font-medium text-primary-100 sm:text-sm sm:leading-[22px]",
-  status: "ico block size-6 bg-contain bg-center bg-no-repeat sm:size-8",
+  badge:
+    "flex items-center gap-1 rounded-sm bg-primary-700 px-1.5 py-0.5 text-xs font-medium whitespace-nowrap text-primary-100 sm:text-sm",
   arcana: "block h-[34px] w-6 bg-contain bg-center bg-no-repeat sm:h-10 sm:w-7",
 };
+/** A badge's icon: the game's status icons (12-16 px) and hit effects (19-32 px), fitted to the text. */
+const BADGE_GLYPH = "ico block size-4 shrink-0 bg-contain bg-center bg-no-repeat sm:size-5";
 
 const cardClass = (dlc: TDlc) =>
   cn(
@@ -245,9 +246,10 @@ export function buildChartView(chart: TChart, clicks?: ReadonlyMap<string, TClic
           label: b.label,
           tip: b.tip,
           href: b.href ?? "",
-          icon: cn(GROUP_ICON[f.look], b.icon),
-          /** Shown on the badge itself when there is no icon (Warhammer damage types). */
-          text: f.look === "text" ? b.label : "",
+          icon: f.look === "badge" ? GROUP_ICON.badge : cn(GROUP_ICON[f.look], b.icon),
+          /** A badge's icon inside it, and its name. */
+          glyph: f.look === "badge" && b.icon ? cn(BADGE_GLYPH, b.icon) : "",
+          text: f.look === "badge" ? b.label : "",
           cls: GROUP_TOGGLE[0],
         })),
       }))

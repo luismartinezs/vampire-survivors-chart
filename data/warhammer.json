@@ -1636,16 +1636,44 @@
     }
   ],
   "damageTypes": {
-    "FIRE": "Fire",
-    "SHOCK": "Shock",
-    "WARP": "Warp",
-    "INSTANT_KILL": "Instant Kill",
-    "HOLY": "Holy",
-    "NULL": "Null",
-    "POISON": "Poison",
-    "FROST": "Frost",
-    "HEALING": "Healing",
-    "SONIC": "Sonic"
+    "FIRE": {
+      "label": "Fire",
+      "image": "icon-ws-damage-fire"
+    },
+    "SHOCK": {
+      "label": "Shock",
+      "image": "icon-ws-damage-shock"
+    },
+    "WARP": {
+      "label": "Warp",
+      "image": "icon-ws-damage-warp"
+    },
+    "INSTANT_KILL": {
+      "label": "Instant Kill"
+    },
+    "HOLY": {
+      "label": "Holy",
+      "image": "icon-ws-damage-holy"
+    },
+    "NULL": {
+      "label": "Null",
+      "image": "icon-ws-damage-null"
+    },
+    "POISON": {
+      "label": "Poison",
+      "image": "icon-ws-damage-poison"
+    },
+    "FROST": {
+      "label": "Frost",
+      "image": "icon-ws-damage-frost"
+    },
+    "HEALING": {
+      "label": "Healing"
+    },
+    "SONIC": {
+      "label": "Sonic",
+      "image": "icon-ws-damage-sonic"
+    }
   },
   "statusEffects": {
     "BLEEDING": {
