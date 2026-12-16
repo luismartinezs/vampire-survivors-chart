@@ -10,6 +10,10 @@ const settingsSchema = z.object({
   showSelectedPassivesLoadout: z.catch(z.boolean(), true),
   showPassivesLoadout: z.catch(z.boolean(), true),
   isRecipeDrawerEnabled: z.catch(z.boolean(), true),
+  /** VS filter rows; a hidden one's picks are kept but ignored until it is shown again. */
+  showDamageTypes: z.catch(z.boolean(), true),
+  showArcanas: z.catch(z.boolean(), true),
+  showStagePicker: z.catch(z.boolean(), true),
 });
 
 export type TSettings = z.infer<typeof settingsSchema>;

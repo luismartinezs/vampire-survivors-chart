@@ -236,6 +236,16 @@ export function buildChartView(chart: TChart, clicks?: ReadonlyMap<string, TClic
         })),
       }))
     ),
+    /** Settings that hide this chart's optional filter rows (client/settings.ts). */
+    filterSettings: [
+      ...(groupFilters.some((f) => f.field === "selectedTags")
+        ? [{ key: "showDamageTypes", label: "Damage types" }]
+        : []),
+      ...(groupFilters.some((f) => f.field === "selectedArcanas")
+        ? [{ key: "showArcanas", label: "Arcanas and darkanas" }]
+        : []),
+      ...(chart.stages ? [{ key: "showStagePicker", label: "Stage" }] : []),
+    ],
     searchLabel: groupFilters.some((f) => f.look === "arcana")
       ? "Search items, arcanas and darkanas"
       : "Search items",

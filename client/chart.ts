@@ -52,6 +52,12 @@ const dlcButtons = $$("[data-dlc-toggle]");
 const groupButtons = new Map(
   index.groupFilters.map((f) => [f.field, $$(`[data-group-field=${f.field}]`)])
 );
+/** Which setting shows each group filter row; a hidden row's picks are ignored. */
+const GROUP_SETTING = { selectedTags: "showDamageTypes", selectedArcanas: "showArcanas" } as const;
+const groupShown = (field: keyof typeof GROUP_SETTING) => state[GROUP_SETTING[field]];
+const groupLine = document.querySelector<HTMLElement>("#group-line");
+const groupLineParts = groupLine ? (Array.from(groupLine.children) as HTMLElement[]) : [];
+const stagePickerEl = document.querySelector<HTMLElement>("#stage-picker");
 /** VS only: the stage picker, and the stage-items line atop the loadout with one list per stage. */
 const stageInput = document.querySelector<HTMLInputElement>("#stage-input");
 const stageClear = document.querySelector<HTMLElement>("#stage-clear");
@@ -216,7 +222,7 @@ function render() {
 
   // Only groups this page offers: a key dropped from the data must not empty the chart.
   const selectedGroups = index.groupFilters.map(
-    (f) => new Set(c[f.field].filter((key) => f.keys.includes(key)))
+    (f) => new Set(groupShown(f.field) ? c[f.field].filter((key) => f.keys.includes(key)) : [])
   );
 
   const filterState = {
@@ -283,9 +289,25 @@ function render() {
   }
   orderControls(byPopularity);
 
+  // Rows hidden in Settings; a divider shows only between two shown rows.
+  for (const part of groupLineParts) {
+    const field = part.dataset.groupRow as keyof typeof GROUP_SETTING | undefined;
+    if (field) part.hidden = !groupShown(field);
+  }
+  for (const [i, part] of groupLineParts.entries()) {
+    if (!("groupSep" in part.dataset)) continue;
+    const before = groupLineParts.slice(0, i).some((p) => p.dataset.groupRow && !p.hidden);
+    part.hidden = !before || groupLineParts[i + 1].hidden;
+  }
+  if (groupLine) groupLine.hidden = groupLineParts.every((p) => p.hidden);
+
   if (stageInput) {
-    // A stage dropped from the data falls back to none.
-    const stage = stageLists.some((l) => l.dataset.stage === c.selectedStage) ? c.selectedStage : "";
+    stagePickerEl!.hidden = !state.showStagePicker;
+    // A stage dropped from the data falls back to none; a hidden picker shows none.
+    const stage =
+      state.showStagePicker && stageLists.some((l) => l.dataset.stage === c.selectedStage)
+        ? c.selectedStage
+        : "";
     stagePicker!.setValue(stage);
     stageClear!.hidden = stage === "";
     for (const list of stageLists) list.hidden = list.dataset.stage !== stage;
@@ -531,6 +553,8 @@ function applySetting(key: string, value: boolean) {
   saveSettings(settings);
   if (!settings.isRecipeDrawerEnabled) drawerOpen = false;
   state = { ...state, ...settings };
+  // Search hits on arcana names depend on whether the arcanas are shown.
+  if (searchInput.value.trim()) return void runSearch();
   render();
 }
 
@@ -565,7 +589,10 @@ async function runSearch() {
   await loadFuse();
   if (searchInput.value !== query) return; // a newer keystroke owns the render
   const hits = fuse!.search(trimmed).map((r) => r.item as { t?: number; g?: string });
-  searchGroups = new Set(hits.flatMap((hit) => (hit.g === undefined ? [] : [hit.g])));
+  // Arcana names only count while the arcanas are shown.
+  searchGroups = new Set(
+    state.showArcanas ? hits.flatMap((hit) => (hit.g === undefined ? [] : [hit.g])) : []
+  );
   searchItemHits = new Set(hits.flatMap((hit) => (hit.t === undefined ? [] : [hit.t])));
   // An arcana found by name brings its items, so its recipes show too.
   searchMatches = new Set([

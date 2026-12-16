@@ -31,10 +31,10 @@
         color; client/chart.ts outlines the picked ones and shows the last one
         clicked in the drawer. -#}
     {%- if chart.groupRows | length > 0 %}
-    <div class="flex flex-wrap justify-center items-center gap-x-2 gap-y-1.5 sm:gap-x-3">
+    <div id="group-line" class="flex flex-wrap justify-center items-center gap-x-2 gap-y-1.5 sm:gap-x-3">
       {%- for row in chart.groupRows %}
-      {%- if not loop.first %}<span class="hidden h-9 w-px bg-primary-500/60 sm:block" aria-hidden="true"></span>{% endif %}
-      <div class="flex flex-wrap justify-center items-center gap-1 sm:gap-1.5" role="group" aria-label="{{ row.label }}">
+      {%- if not loop.first %}<span data-group-sep class="hidden h-9 w-px bg-primary-500/60 sm:block" aria-hidden="true"></span>{% endif %}
+      <div data-group-row="{{ row.field }}" class="flex flex-wrap justify-center items-center gap-1 sm:gap-1.5" role="group" aria-label="{{ row.label }}">
         {%- for button in row.buttons %}
         <button type="button" class="{{ button.cls }}" data-group-toggle="{{ button.key }}" data-group-field="{{ row.field }}" aria-pressed="false" aria-label="{{ button.label }}" data-tip="{{ button.tip }}" data-href="{{ button.href }}"><span class="{{ button.icon }}" aria-hidden="true"></span></button>
         {%- endfor %}
@@ -52,7 +52,7 @@
         (WAI-ARIA APG), driven by client/combobox.ts. The chosen stage's items
         show in the loadout line. -#}
     {%- if chart.stagePicker %}
-    <div class="flex items-center gap-1.5">
+    <div id="stage-picker" class="flex items-center gap-1.5">
       <label for="stage-input" class="text-xs sm:text-sm text-primary-200">Stage</label>
       <div class="relative" data-combobox>
         <input id="stage-input" type="text" role="combobox" aria-autocomplete="both" aria-expanded="false" aria-controls="stage-listbox" autocomplete="off" spellcheck="false" placeholder="Pick a stage" class="w-44 sm:w-52 rounded border border-primary-700 bg-primary-900 py-1 pl-2 pr-12 text-xs sm:text-sm text-white placeholder:text-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-400">
@@ -278,6 +278,16 @@
           {{ <setting key="weaponsShowDerivedRecipes" label="for weapons" /> }}
         </div>
       </div>
+      {%- if chart.filterSettings | length > 0 %}
+      <div>
+        <h3 class="text-sm font-medium text-primary-100">Show filters</h3>
+        <div class="mt-2 space-y-3">
+          {%- for setting in chart.filterSettings %}
+          {{ <setting key={setting.key} label={setting.label} /> }}
+          {%- endfor %}
+        </div>
+      </div>
+      {%- endif %}
     </div>
     <div class="mt-6 flex justify-end">
       <button type="button" data-action="close-settings" class="rounded-md border border-primary-400/80 px-3 py-2 text-sm text-primary-100 transition-colors duration-200 hover:border-primary-300 hover:text-white">Close</button>

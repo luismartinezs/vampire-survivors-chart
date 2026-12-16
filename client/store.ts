@@ -109,6 +109,9 @@ function merge(defaults: TPersisted, stored: Partial<TPersisted>): TPersisted {
     ),
     showPassivesLoadout: bool(stored.showPassivesLoadout, defaults.showPassivesLoadout),
     isRecipeDrawerEnabled: bool(stored.isRecipeDrawerEnabled, defaults.isRecipeDrawerEnabled),
+    showDamageTypes: bool(stored.showDamageTypes, defaults.showDamageTypes),
+    showArcanas: bool(stored.showArcanas, defaults.showArcanas),
+    showStagePicker: bool(stored.showStagePicker, defaults.showStagePicker),
   };
 }
 
