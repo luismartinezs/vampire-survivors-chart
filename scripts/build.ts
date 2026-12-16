@@ -33,7 +33,7 @@ import { buildChartView } from "@/lib/chart-view";
 import { CHARTS } from "@/lib/charts";
 import { buildLlmsTxt } from "@/lib/llms";
 import {
-  evolutionClicks,
+  clicksByEvent,
   fetchRawStats,
   parseRawStats,
   shapeStats,
@@ -139,9 +139,9 @@ async function buildData(trackUrl: string) {
   }
   // Stats first: the tracked chart sorts by its click counts (Sort by Popularity).
   const raw = await loadStats(trackUrl);
-  const popularity = raw ? evolutionClicks(raw.totals) : undefined;
+  const clicks = raw ? clicksByEvent(raw.totals) : undefined;
   for (const chart of CHARTS) {
-    const view = buildChartView(chart, chart.tracked ? popularity : undefined);
+    const view = buildChartView(chart, clicks);
     writeJson(`chart-${chart.key}.json`, view.page);
     writeJson(`chart-client-${chart.key}.json`, view.client);
   }

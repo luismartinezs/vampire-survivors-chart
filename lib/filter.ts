@@ -42,16 +42,22 @@ export type TFilterEvo = {
   wi: number[];
   /** Every item element (search matching). */
   all: number[];
-  /** Damage tags of its weapons, base or evolved (Tags filter). Omitted when none. */
-  tg?: string[];
 };
 
 /** Build-time extras for the index. */
+/** Clicks: [recent window, all time]. */
+export type TClicks = readonly [recent: number, total: number];
+
 export type TFilterIndexOptions = {
-  /** Item name -> the game's damage tags (FIRE, BLOOD, HELL). */
-  tags?: ReadonlyMap<string, readonly string[]>;
-  /** Evolution id -> clicks, most recent window first then all-time (Sort by Popularity). */
-  popularity?: ReadonlyMap<number, readonly [recent: number, total: number]>;
+  /**
+   * Item groups for the group filters (damage tags, arcanas): group key -> the
+   * names of the items in it. Keys must be unique across all group filters.
+   */
+  groups?: Record<string, readonly string[]>;
+  /** Evolution id -> clicks (Sort by Popularity). */
+  popularity?: ReadonlyMap<number, TClicks>;
+  /** Item name -> clicks on its filter button (Sort by Popularity, item panels). */
+  itemPopularity?: ReadonlyMap<string, TClicks>;
 };
 
 export type TFilterIndex = {
@@ -60,6 +66,10 @@ export type TFilterIndex = {
   evos: TFilterEvo[];
   /** Evolution ids in display order, for each sort mode (byPopularity only with click data). */
   order: { natural: number[]; byPassive: number[]; byPopularity?: number[] };
+  /** Item numbers, most clicked first (only with click data); unclicked items keep their order at the end. */
+  itemsByPopularity?: number[];
+  /** Group key -> its item numbers (see TFilterIndexOptions.groups). */
+  groups: Record<string, number[]>;
   /** Result item -> id of the evolution that produces it. */
   byResult: Record<number, number>;
   /** Result item -> its ingredient items. */
@@ -73,8 +83,11 @@ export type TFilterState = {
   sortByPassive: boolean;
   /** Wins over sortByPassive; ignored when the index has no popularity order. */
   sortByPopularity?: boolean;
-  /** Damage tags: when any is selected, only evolutions with one of them are eligible. */
-  selectedTags?: ReadonlySet<string>;
+  /**
+   * Group filters, one set of selected group keys per filter row family (tags,
+   * arcanas). Within a set any group counts; every non-empty set must match.
+   */
+  selectedGroups?: readonly ReadonlySet<string>[];
   passivesShowDerivedRecipes: boolean;
   weaponsShowDerivedRecipes: boolean;
 };
@@ -214,6 +227,14 @@ function sortByPopularity(
     .map(({ e }) => e);
 }
 
+/** Item names, most clicked first (recent, then all time); ties keep the list order. */
+function rankItems(items: TItem[], clicks: ReadonlyMap<string, TClicks>): string[] {
+  return items
+    .map((item, i) => ({ name: item.name, i, c: clicks.get(item.name) ?? [0, 0] }))
+    .sort((a, b) => b.c[0] - a.c[0] || b.c[1] - a.c[1] || a.i - b.i)
+    .map(({ name }) => name);
+}
+
 export function buildFilterIndex(
   evolutions: TWeaponEvolution[],
   items: TItem[],
@@ -243,11 +264,6 @@ export function buildFilterIndex(
     (item) => item.type === "weapon"
   );
 
-  const tagsOf = (weaponNames: string[]) => {
-    const tags = new Set(weaponNames.flatMap((name) => options.tags?.get(name) ?? []));
-    return tags.size ? { tg: [...tags].sort() } : {};
-  };
-
   const evos = evolutions.map((evolution): TFilterEvo => {
     const elements = evolution.elements.filter(isItem).map((el) => el.item);
     const passives = elements.filter((item) => item.type === "passive").map((item) => item.name);
@@ -276,7 +292,6 @@ export function buildFilterIndex(
       dw: toIdx(derivedWeapons),
       wi: toIdx(weaponElements),
       all: toIdx(elements.map((item) => item.name)),
-      ...tagsOf(weaponElements),
     };
   });
 
@@ -295,6 +310,15 @@ export function buildFilterIndex(
         ? { byPopularity: sortByPopularity(evolutions, options.popularity).map((e) => e.id) }
         : {}),
     },
+    ...(options.itemPopularity?.size
+      ? { itemsByPopularity: rankItems(items, options.itemPopularity).map(idx) }
+      : {}),
+    groups: Object.fromEntries(
+      Object.entries(options.groups ?? {}).map(([key, names]) => [
+        key,
+        names.map(idx),
+      ])
+    ),
     byResult,
     deps,
   };
@@ -302,15 +326,44 @@ export function buildFilterIndex(
 
 const intersects = (list: number[], set: ReadonlySet<number>) => list.some((i) => set.has(i));
 
+/** Each non-empty group selection as the set of items in its groups. */
+function groupItemSets(index: TFilterIndex, state: TFilterState): Set<number>[] {
+  return (state.selectedGroups ?? [])
+    .filter((keys) => keys.size > 0)
+    .map((keys) => new Set([...keys].flatMap((key) => index.groups[key] ?? [])));
+}
+
+/** An evolution passes the DLC toggles and every group filter (any of its items in a selected group). */
+function eligibility(index: TFilterIndex, state: TFilterState) {
+  const sets = groupItemSets(index, state);
+  return (evo: TFilterEvo) =>
+    (!evo.dlc || state.selectedDlcs.has(evo.dlc)) &&
+    sets.every((items) => evo.all.some((t) => items.has(t)));
+}
+
+/**
+ * The items the Weapons and Passives panels keep while a group filter is on:
+ * every item of a recipe that passes the filters, plus the items that are
+ * themselves in a selected group of every active filter (an arcana can list an
+ * item no recipe uses). Null when no group filter is on.
+ */
+export function groupVisibleItems(index: TFilterIndex, state: TFilterState): Set<number> | null {
+  const sets = groupItemSets(index, state);
+  if (sets.length === 0) return null;
+  const isEligible = eligibility(index, state);
+  const visible = new Set<number>();
+  for (const evo of index.evos) if (isEligible(evo)) for (const t of evo.all) visible.add(t);
+  const [first, ...rest] = sets;
+  for (const t of first) if (rest.every((items) => items.has(t))) visible.add(t);
+  return visible;
+}
+
 export function filterEvolutions(index: TFilterIndex, state: TFilterState): TFilterResult {
   const evoById = new Map(index.evos.map((e) => [e.id, e]));
   const order =
     (state.sortByPopularity && index.order.byPopularity) ||
     (state.sortByPassive ? index.order.byPassive : index.order.natural);
-  const tagsOn = (state.selectedTags?.size ?? 0) > 0;
-  const isEligible = (evo: TFilterEvo) =>
-    (!evo.dlc || state.selectedDlcs.has(evo.dlc)) &&
-    (!tagsOn || (evo.tg ?? []).some((tag) => state.selectedTags!.has(tag)));
+  const isEligible = eligibility(index, state);
 
   const passivesOn = state.selectedPassives.size > 0;
   const weaponsOn = state.selectedWeapons.size > 0;

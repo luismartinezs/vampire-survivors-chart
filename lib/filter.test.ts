@@ -4,7 +4,7 @@ import { evolutions } from "@/data/evolutions";
 import { items } from "@/data/items";
 import type { TEvolutionElement, TEvolutionItem, TWeaponEvolution } from "@/data/types";
 import { DLC_LABELS } from "@/lib/dlc";
-import { buildFilterIndex, filterEvolutions, type TFilterState } from "@/lib/filter";
+import { buildFilterIndex, filterEvolutions, groupVisibleItems, type TFilterState } from "@/lib/filter";
 
 const PASSIVE_NAME = "Attractorb";
 const BASE_WEAPON_NAME = "Santa Water";
@@ -115,36 +115,56 @@ describe("filterEvolutions: DLCs and ordering", () => {
   });
 });
 
-describe("filterEvolutions: damage tags", () => {
-  const tagged = buildFilterIndex(evolutions, Object.values(items), {
-    tags: new Map([
-      ["Fire Wand", ["FIRE"]],
-      ["Hellfire", ["FIRE", "HELL"]],
-      ["Pentagram", ["HELL"]],
-    ]),
+describe("group filters (damage tags, arcanas)", () => {
+  const grouped = buildFilterIndex(evolutions, Object.values(items), {
+    groups: {
+      FIRE: ["Fire Wand", "Hellfire"],
+      HELL: ["Hellfire", "Pentagram"],
+      a4: ["Tirajisú"],
+      a9: ["Armor", "Hollow Heart"],
+    },
   });
-  const results = (tags: string[]) =>
-    filterEvolutions(tagged, {
-      selectedDlcs: new Set(Object.keys(DLC_LABELS)),
-      selectedPassives: new Set(),
-      selectedWeapons: new Set(),
-      selectedTags: new Set(tags),
-      sortByPassive: false,
-      passivesShowDerivedRecipes: false,
-      weaponsShowDerivedRecipes: false,
-    }).filtered.map((id) => resultName(byId.get(id)!));
+  const stateFor = (...families: string[][]): TFilterState => ({
+    selectedDlcs: new Set(Object.keys(DLC_LABELS)),
+    selectedPassives: new Set(),
+    selectedWeapons: new Set(),
+    selectedGroups: families.map((keys) => new Set(keys)),
+    sortByPassive: false,
+    passivesShowDerivedRecipes: false,
+    weaponsShowDerivedRecipes: false,
+  });
+  const results = (...families: string[][]) =>
+    filterEvolutions(grouped, stateFor(...families)).filtered.map((id) => resultName(byId.get(id)!));
+  const visibleNames = (...families: string[][]) =>
+    [...(groupVisibleItems(grouped, stateFor(...families)) ?? [])].map((t) => grouped.names[t]);
 
-  it("shows every recipe when no tag is selected", () => {
-    expect(results([]).length).toBe(evolutions.length);
+  it("shows every recipe and leaves the panels alone when nothing is picked", () => {
+    expect(results([], []).length).toBe(evolutions.length);
+    expect(groupVisibleItems(grouped, stateFor([], []))).toBeNull();
   });
 
-  it("keeps recipes with a weapon of any selected tag, base or evolved", () => {
+  it("keeps recipes using an item of any picked group, base or evolved", () => {
     const fire = results(["FIRE"]);
     const hell = results(["HELL"]);
     expect(fire).toContain("Hellfire");
     expect(fire).not.toContain("Gorgeous Moon");
     expect(hell).toEqual(expect.arrayContaining(["Gorgeous Moon", "Hellfire"]));
     expect(new Set(results(["FIRE", "HELL"]))).toEqual(new Set([...fire, ...hell]));
+  });
+
+  it("needs every filter row to match", () => {
+    expect(results(["HELL"], ["a9"])).toEqual(
+      results(["HELL"]).filter((name) => results(["a9"]).includes(name))
+    );
+  });
+
+  it("keeps panel items that are in a kept recipe or listed themselves", () => {
+    const hell = visibleNames(["HELL"]);
+    // Pentagram's recipe makes Gorgeous Moon; its passive comes along.
+    expect(hell).toEqual(expect.arrayContaining(["Pentagram", "Crown", "Fire Wand", "Spinach"]));
+    expect(hell).not.toContain("Whip");
+    // An arcana can list an item no recipe uses: it still shows.
+    expect(visibleNames(["a4"])).toContain("Tirajisú");
   });
 });
 

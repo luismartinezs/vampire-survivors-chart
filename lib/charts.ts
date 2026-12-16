@@ -11,7 +11,7 @@ import { weapons } from "@/data/weapons";
 import { ageOfSigmar, warhammer40k } from "@/data/warhammer";
 import { aos, w40k } from "@/data/constants";
 import { VS_DLCS } from "@/data/game-order";
-import { TAGS, itemTags, stages, type TStage } from "@/data/game-data";
+import { TAGS, arcanas, itemTags, stages, type TStage } from "@/data/game-data";
 import type { TDlc, TItem, TLegendNote, TWeaponEvolution } from "@/data/types";
 
 export type TChart = {
@@ -37,13 +37,71 @@ export type TChart = {
   notes?: TLegendNote[];
   /** Files whose last commit dates the chart's content (sitemap lastmod, JSON-LD dateModified). */
   sources: string[];
-  /** Damage-tag filter row: the tags, and each item's tags by item name. */
-  tags?: { defs: readonly TTagDef[]; byItem: ReadonlyMap<string, readonly string[]> };
+  /** Group filter rows (damage tags, arcanas), in display order. */
+  groupFilters?: TGroupFilter[];
   /** Stage picker: the chart items on each stage's map, by record key. */
   stages?: TStage[];
 };
 
-export type TTagDef = { key: string; label: string; icon: string };
+/** One button of a group filter: picking it keeps the recipes that use one of its items. */
+export type TGroupButton = {
+  /** Unique across every group filter of the chart. */
+  key: string;
+  label: string;
+  icon: string;
+  tip: string;
+  /** Item names. */
+  items: string[];
+};
+
+export type TGroupFilter = {
+  /** The saved selection (client/store.ts). */
+  field: "selectedTags" | "selectedArcanas";
+  /** How the buttons are drawn: wide damage-tag badges or arcana cards. */
+  look: "tag" | "arcana";
+  /** Button rows, each with a label for screen readers. */
+  rows: { label: string; buttons: TGroupButton[] }[];
+};
+
+const nameOf = (key: string) => (weapons[key] ?? passives[key])!.name;
+
+const arcanaButton = (arcana: (typeof arcanas)[number]): TGroupButton => ({
+  key: `a${arcana.id}`,
+  label: arcana.name,
+  icon: `icon-arcana-${arcana.id}`,
+  tip: `${arcana.name}: ${arcana.description}`,
+  items: arcana.items.map(nameOf),
+});
+
+/** The VS chart's group filters: damage tags, then arcanas and darkanas. */
+const vsGroupFilters: TGroupFilter[] = [
+  {
+    field: "selectedTags",
+    look: "tag",
+    rows: [
+      {
+        label: "Damage type",
+        buttons: TAGS.map((tag) => ({
+          key: tag.key,
+          label: tag.label,
+          icon: tag.icon,
+          tip: `Recipes with a ${tag.label} weapon`,
+          items: Object.entries(itemTags)
+            .filter(([, tags]) => tags.includes(tag.key))
+            .map(([key]) => nameOf(key)),
+        })),
+      },
+    ],
+  },
+  {
+    field: "selectedArcanas",
+    look: "arcana",
+    rows: [
+      { label: "Arcanas", buttons: arcanas.filter((a) => !a.dark).map(arcanaButton) },
+      { label: "Darkanas", buttons: arcanas.filter((a) => a.dark).map(arcanaButton) },
+    ],
+  },
+];
 
 const WARHAMMER_SOURCES = ["data/warhammer.json", "data/warhammer.ts"];
 
@@ -90,14 +148,10 @@ export const CHARTS: TChart[] = [
       "data/weapons.ts",
       "data/vs-tags.json",
       "data/vs-stages.json",
+      "data/vs-arcanas.json",
     ],
     stages,
-    tags: {
-      defs: TAGS,
-      byItem: new Map(
-        Object.entries(itemTags).map(([key, tags]) => [(weapons[key] ?? passives[key])!.name, tags])
-      ),
-    },
+    groupFilters: vsGroupFilters,
   },
   warhammerChart(
     "w40k",

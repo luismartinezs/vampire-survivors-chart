@@ -11,14 +11,14 @@
 
 import { PASSIVE_IDS, WEAPON_IDS, DLC_IDS } from "@/data/ids";
 import type { TDlc, TItem } from "@/data/types";
-import type { TChart } from "@/lib/charts";
+import type { TChart, TGroupFilter } from "@/lib/charts";
 import { buildStageView } from "@/lib/stage-view";
 import { DLC_LABELS, dlcClasses } from "@/lib/dlc";
 import {
   buildFilterIndex,
   isPickableWeapon,
   type TFilterIndex,
-  type TFilterIndexOptions,
+  type TClicks,
 } from "@/lib/filter";
 import { cn } from "@/lib/utils";
 import { getWikiHref } from "@/lib/wiki";
@@ -44,8 +44,18 @@ export type TClientIndex = TFilterIndex & {
   /** Reset-weapons / reset-passives buttons ("selected" when nothing is selected). */
   resetCls: TToggleClasses;
   sortCls: TToggleClasses;
-  /** Damage-tag toggles, in display order. */
-  tags: { key: string; cls: TToggleClasses }[];
+  /**
+   * Group filters (damage tags, arcanas): the saved field, its button keys in
+   * page order, and [muted, idle, selected] classes. Idle is every button while
+   * none of its filter is picked; once one is, the others go muted.
+   */
+  groupFilters: {
+    field: TGroupFilter["field"];
+    keys: string[];
+    cls: [string, string, string];
+    /** The search box also filters these buttons (arcanas), by name or listed item. */
+    searchable: boolean;
+  }[];
   /** Collapsible header: [closed, open]. */
   collapsibleCls: TToggleClasses;
 };
@@ -79,13 +89,24 @@ const collapsibleHeader = (open: boolean) =>
       : "rounded-[8px] sm:rounded-[12px]"
   );
 
-/** Damage-tag toggle around its badge: dimmed until selected. */
-const TAG_BASE =
-  "rounded border p-0.5 sm:p-1 transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white/70";
-const TAG_TOGGLE: TToggleClasses = [
-  cn(TAG_BASE, "border-primary-700 opacity-70 hover:opacity-100"),
-  cn(TAG_BASE, "border-white/80 bg-white/10 opacity-100"),
+/**
+ * Group filter buttons are bare badges and cards, no border: all bright while
+ * nothing is picked, then the picked ones get a 1px white outline (no layout
+ * shift) and the rest go grey and dim.
+ */
+const GROUP_BASE =
+  "cursor-pointer transition duration-150 focus-visible:ring-2 focus-visible:ring-white/70";
+const GROUP_TOGGLE: [string, string, string] = [
+  cn(GROUP_BASE, "opacity-35 grayscale hover:opacity-75 hover:grayscale-0"),
+  cn(GROUP_BASE, "hover:brightness-125"),
+  cn(GROUP_BASE, "outline outline-white"),
 ];
+
+/** Badge and card sizes: tags at the badge's native 72x18, arcana cards (56x80) at half size. */
+const GROUP_ICON = {
+  tag: "ico block h-[18px] w-[72px]",
+  arcana: "block h-[34px] w-6 bg-contain bg-center bg-no-repeat sm:h-10 sm:w-7",
+};
 
 const cardClass = (dlc: TDlc) =>
   cn(
@@ -95,16 +116,15 @@ const cardClass = (dlc: TDlc) =>
     "hover:bg-white/10"
   );
 
-export function buildChartView(chart: TChart, popularity?: TFilterIndexOptions["popularity"]) {
+/**
+ * `clicks` maps tracker events (e<id>, w<id>, p<id>) to [recent, all-time]
+ * clicks; given for the tracked chart when stats loaded, it adds the
+ * popularity orders.
+ */
+export function buildChartView(chart: TChart, clicks?: ReadonlyMap<string, TClicks>) {
   const { evolutions, weapons, passives, items: itemList, dlcs: dlcKeys } = chart;
   // Items and evolutions without a DLC belong to the first one (Base Game on the VS chart).
   const mainDlc = dlcKeys[0];
-  const filterIndex = buildFilterIndex(evolutions, itemList, {
-    tags: chart.tags?.byItem,
-    popularity,
-  });
-  const t = new Map(itemList.map((item, i) => [item.name, i]));
-  const itemNo = (item: TItem) => t.get(item.name)!;
 
   const wireByName = new Map<string, string>();
   if (chart.tracked) {
@@ -115,6 +135,22 @@ export function buildChartView(chart: TChart, popularity?: TFilterIndexOptions["
       if (PASSIVE_IDS[key] != null) wireByName.set(p.name, `p${PASSIVE_IDS[key]}`);
     }
   }
+
+  const groupFilters = chart.groupFilters ?? [];
+  const popular = chart.tracked && clicks?.size ? clicks : undefined;
+  const filterIndex = buildFilterIndex(evolutions, itemList, {
+    groups: Object.fromEntries(
+      groupFilters.flatMap((f) => f.rows.flatMap((r) => r.buttons.map((b) => [b.key, b.items])))
+    ),
+    popularity: popular && new Map(evolutions.map((e) => [e.id, popular.get(`e${e.id}`) ?? [0, 0]])),
+    itemPopularity:
+      popular &&
+      new Map(
+        [...wireByName].map(([name, wire]) => [name, popular.get(wire) ?? ([0, 0] as const)])
+      ),
+  });
+  const t = new Map(itemList.map((item, i) => [item.name, i]));
+  const itemNo = (item: TItem) => t.get(item.name)!;
 
   const kindOf = (item: TItem): TItemKind =>
     item.type === "passive" ? "p" : item.type === "weapon" ? (isPickableWeapon(item) ? "w" : "e") : "m";
@@ -166,7 +202,12 @@ export function buildChartView(chart: TChart, popularity?: TFilterIndexOptions["
     controlCls,
     resetCls,
     sortCls: toggle("min-h-[30px] px-2", mainDlc),
-    tags: (chart.tags?.defs ?? []).map((tag) => ({ key: tag.key, cls: TAG_TOGGLE })),
+    groupFilters: groupFilters.map((f) => ({
+      field: f.field,
+      keys: f.rows.flatMap((r) => r.buttons.map((b) => b.key)),
+      cls: GROUP_TOGGLE,
+      searchable: f.look === "arcana",
+    })),
     collapsibleCls: [collapsibleHeader(false), collapsibleHeader(true)],
   };
 
@@ -180,7 +221,19 @@ export function buildChartView(chart: TChart, popularity?: TFilterIndexOptions["
     })),
     sortCls: client.sortCls[0],
     hasPopularity: Boolean(filterIndex.order.byPopularity),
-    tags: (chart.tags?.defs ?? []).map((tag) => ({ ...tag, cls: TAG_TOGGLE[0] })),
+    groupRows: groupFilters.flatMap((f) =>
+      f.rows.map((row) => ({
+        label: row.label,
+        field: f.field,
+        buttons: row.buttons.map((b) => ({
+          key: b.key,
+          label: b.label,
+          tip: b.tip,
+          icon: cn(GROUP_ICON[f.look], b.icon),
+          cls: GROUP_TOGGLE[1],
+        })),
+      }))
+    ),
     stagePicker: chart.stages
       ? buildStageView(chart.stages, (key) => (weapons[key] ?? passives[key])!)
       : null,

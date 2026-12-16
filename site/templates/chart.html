@@ -16,7 +16,7 @@
 {% block content %}
 {%- set chart = load_data(path="data/chart-" ~ extra.chart ~ ".json") -%}
 <div id="chart" class="max-w-(--breakpoint-2xl) mx-auto py-4 2xl:px-0 px-1 sm:px-2 md:px-4">
-  {#- DLC row, damage-tag row, sort row -#}
+  {#- DLC row, group filter rows, sort row, stage picker -#}
   <div class="flex flex-col items-center gap-1 sm:gap-2 mb-2 sm:mb-4">
     {#- A chart with a single DLC has nothing to toggle. -#}
     {%- if chart.dlcs | length > 1 %}
@@ -26,50 +26,41 @@
       {%- endfor %}
     </div>
     {%- endif %}
-    {%- if chart.tags | length > 0 %}
-    <div class="flex flex-wrap gap-1 sm:gap-2 justify-center items-center" role="group" aria-label="Damage type">
-      {%- for tag in chart.tags %}
-      <button type="button" class="{{ tag.cls }}" data-tag-toggle="{{ tag.key }}" aria-pressed="false" data-tip="Recipes with a {{ tag.label }} weapon"><span class="ico block h-[18px] w-[72px] sm:h-[27px] sm:w-[108px] {{ tag.icon }}" role="img" aria-label="{{ tag.label }}"></span></button>
+    {#- Group filters: damage-tag badges, then arcana and darkana cards. Bare
+        icons, no border; client/chart.ts dims the unpicked ones once one is picked. -#}
+    {%- for row in chart.groupRows %}
+    <div class="flex flex-wrap justify-center items-center gap-1 sm:gap-1.5" role="group" aria-label="{{ row.label }}">
+      {%- for button in row.buttons %}
+      <button type="button" class="{{ button.cls }}" data-group-toggle="{{ button.key }}" data-group-field="{{ row.field }}" aria-pressed="false" aria-label="{{ button.label }}" data-tip="{{ button.tip }}"><span class="{{ button.icon }}" aria-hidden="true"></span></button>
       {%- endfor %}
     </div>
-    {%- endif %}
+    {%- endfor %}
     <div class="flex flex-wrap gap-1 sm:gap-2 justify-center items-center">
       <button type="button" class="{{ chart.sortCls }}" data-action="sort">Sort by Passive</button>
       {%- if chart.hasPopularity %}
-      <button type="button" class="{{ chart.sortCls }}" data-action="sort-popularity" data-tip="Most clicked recipes on this site in the last two weeks first">Sort by Popularity</button>
+      <button type="button" class="{{ chart.sortCls }}" data-action="sort-popularity" data-tip="Most clicked on this site in the last two weeks first: recipes, weapons and passives">Sort by Popularity</button>
       {%- endif %}
     </div>
-    {#- Stage picker: the chosen stage's map items as small icons, like the loadout. -#}
+    {#- Stage picker: an editable combobox with list and inline autocomplete
+        (WAI-ARIA APG), driven by client/combobox.ts. The chosen stage's items
+        show in the loadout line. -#}
     {%- if chart.stagePicker %}
-    <div class="flex flex-wrap items-center justify-center gap-1 sm:gap-2">
-      <label class="flex items-center gap-1.5 text-xs sm:text-sm text-primary-200">Items on stage
-        <select id="stage" class="max-w-[60vw] rounded border border-primary-700 bg-primary-900 px-1.5 py-1 text-xs sm:text-sm text-white focus:outline-none focus:ring-1 focus:ring-primary-400">
-          <option value="">None</option>
-          {%- for group in chart.stagePicker.groups %}
-          <optgroup label="{{ group.label }}">
-            {%- for stage in group.stages %}
-            <option value="{{ stage.key }}">{{ stage.name }}</option>
-            {%- endfor %}
-          </optgroup>
+    <div class="flex items-center gap-1.5">
+      <label for="stage-input" class="text-xs sm:text-sm text-primary-200">Items on stage</label>
+      <div class="relative" data-combobox>
+        <input id="stage-input" type="text" role="combobox" aria-autocomplete="both" aria-expanded="false" aria-controls="stage-listbox" autocomplete="off" spellcheck="false" placeholder="Pick a stage" class="w-44 sm:w-52 rounded border border-primary-700 bg-primary-900 py-1 pl-2 pr-12 text-xs sm:text-sm text-white placeholder:text-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-400">
+        <button type="button" id="stage-clear" aria-label="Clear stage" class="absolute right-6 top-1/2 -translate-y-1/2 p-0.5 text-primary-400 hover:text-white" hidden>
+          {{ <icon name="x" cls="size-3.5" /> }}
+        </button>
+        <button type="button" id="stage-button" tabindex="-1" aria-label="Stages" aria-expanded="false" aria-controls="stage-listbox" class="absolute right-0 top-0 flex h-full items-center px-1.5 text-primary-300 hover:text-white">
+          {{ <icon name="chevron-down" cls="size-4" /> }}
+        </button>
+        <ul id="stage-listbox" role="listbox" aria-label="Stages" class="absolute left-0 top-full z-30 mt-1 max-h-72 w-64 overflow-y-auto rounded border border-primary-600 bg-primary-900 py-1 text-xs sm:text-sm shadow-lg" hidden>
+          {%- for option in chart.stagePicker.options %}
+          <li id="stage-option-{{ option.key }}" role="option" data-value="{{ option.key }}" data-label="{{ option.name }}" class="flex cursor-pointer items-baseline justify-between gap-2 px-2 py-1 text-white hover:bg-primary-700 aria-selected:bg-primary-600"><span>{{ option.name }}</span><span class="text-[0.65rem] text-primary-300">{{ option.dlc }}</span></li>
           {%- endfor %}
-        </select>
-      </label>
-      {%- for stage in chart.stagePicker.stages %}
-      <div data-stage="{{ stage.key }}" class="flex flex-wrap items-center gap-1" hidden>
-        <div role="list" aria-label="Items on {{ stage.name }}" class="flex flex-wrap items-center gap-0.5 rounded bg-base-600 p-px sm:p-0.5">
-          {%- for item in stage["items"] %}
-          <span role="listitem" class="relative" data-tip="{{ item.tip }}"><span class="ico block size-4 sm:size-4.5 {{ item.icon }}" role="img" aria-label="{{ item.name }}"></span>{% if item.count > 1 %}<span class="pointer-events-none absolute -bottom-0.5 -right-0.5 text-[0.55rem] font-bold leading-none text-white [text-shadow:0_0_2px_#000,0_0_2px_#000]" aria-hidden="true">{{ item.count }}</span>{% endif %}</span>
-          {%- endfor %}
-        </div>
-        {%- if stage.yellowSign | length > 0 %}
-        <div role="list" aria-label="With the Yellow Sign relic" class="flex items-center gap-0.5 rounded bg-base-600 p-px sm:p-0.5 ring-1 ring-inset ring-yellow-300/60">
-          {%- for item in stage.yellowSign %}
-          <span role="listitem" data-tip="{{ item.name }} (with the Yellow Sign relic)"><span class="ico block size-4 sm:size-4.5 {{ item.icon }}" role="img" aria-label="{{ item.name }}"></span></span>
-          {%- endfor %}
-        </div>
-        {%- endif %}
+        </ul>
       </div>
-      {%- endfor %}
     </div>
     {%- endif %}
   </div>
@@ -78,7 +69,7 @@
   <div class="sticky top-0 z-20 bg-primary-800 py-2">
     <div class="relative">
       {{ <icon name="search" cls="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-primary-400 pointer-events-none" /> }}
-      <input id="search" type="text" placeholder="Search items" autocomplete="off" class="w-full pl-10 pr-10 py-2 bg-primary-900 border border-primary-700 rounded-md text-sm text-white placeholder:text-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-400 focus:border-primary-400">
+      <input id="search" type="text" placeholder="Search" aria-label="Search items, arcanas and darkanas" autocomplete="off" class="w-full pl-10 pr-10 py-2 bg-primary-900 border border-primary-700 rounded-md text-sm text-white placeholder:text-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-400 focus:border-primary-400">
       <button type="button" id="search-clear" hidden aria-label="Clear search" class="absolute right-3 top-1/2 -translate-y-1/2 text-primary-400 hover:text-white">
         {{ <icon name="x" cls="size-4" /> }}
       </button>
@@ -123,6 +114,25 @@
       sits here; below sm it moves into #loadout-narrow. -#}
   <div id="loadout-wide" class="mb-2 flex justify-end" hidden>
     <div id="loadout" class="flex min-w-0 flex-wrap items-start justify-end gap-1 sm:gap-1.5" hidden>
+      {#- The picked stage's items, on their own line on top of the loadout. -#}
+      {%- if chart.stagePicker %}
+      <div id="stage-items" class="flex w-full justify-end" hidden>
+        {%- for stage in chart.stagePicker.stages %}
+        <div data-stage="{{ stage.key }}" class="flex flex-wrap items-center justify-end gap-1 sm:gap-1.5" hidden>
+          <span class="text-[0.65rem] sm:text-xs text-primary-200">{{ stage.name }}</span>
+          {%- for block in [{"label": "weapons", "items": stage.weapons}, {"label": "passives", "items": stage.passives}] %}
+          {%- if block["items"] | length > 0 %}
+          <div role="list" aria-label="{{ stage.name }} {{ block.label }}" class="flex flex-wrap items-center gap-0.5 rounded bg-base-600 p-px sm:p-0.5">
+            {%- for item in block["items"] %}
+            <span role="listitem" class="relative" data-tip="{{ item.tip }}"><span class="ico block size-4 sm:size-4.5 {{ item.icon }}" role="img" aria-label="{{ item.name }}"></span>{% if item.count > 1 %}<span class="pointer-events-none absolute -bottom-0.5 -right-0.5 text-[0.55rem] font-bold leading-none text-white [text-shadow:0_0_2px_#000,0_0_2px_#000]" aria-hidden="true">{{ item.count }}</span>{% endif %}</span>
+            {%- endfor %}
+          </div>
+          {%- endif %}
+          {%- endfor %}
+        </div>
+        {%- endfor %}
+      </div>
+      {%- endif %}
       {%- for group in [
         {"key": "selected-w", "label": "Selected weapons", "cls": "ring-1 ring-inset ring-white/40"},
         {"key": "selected-p", "label": "Selected passives", "cls": "ring-1 ring-inset ring-white/40"},
@@ -214,7 +224,7 @@
 {%- set chart = load_data(path="data/chart-" ~ extra.chart ~ ".json") -%}
 {#- Fixed bottom-right controls -#}
 <div class="fixed bottom-4 right-4 z-50 flex items-end gap-2">
-  <button type="button" data-action="reset-all" class="flex items-center justify-center rounded-full border border-primary-400/80 bg-primary-800/20 p-3 text-primary-400/80 backdrop-blur-xs transition-colors duration-200 hover:border-primary-400 hover:text-primary-400 cursor-pointer" aria-label="Reset all selected weapons and passives" title="Reset all selections">
+  <button type="button" data-action="reset-all" class="flex items-center justify-center rounded-full border border-primary-400/80 bg-primary-800/20 p-3 text-primary-400/80 backdrop-blur-xs transition-colors duration-200 hover:border-primary-400 hover:text-primary-400 cursor-pointer" aria-label="Reset all filters and sorting to default" title="Reset all filters and sorting">
     {{ <icon name="rotate-ccw" size={16} /> }}
   </button>
   <span class="relative inline-flex">

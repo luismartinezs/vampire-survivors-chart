@@ -4,10 +4,11 @@
  * keeps the DOM in sync with them by toggling classes, `hidden`, and card order.
  */
 
-import { filterEvolutions, type TFilterEvo } from "@/lib/filter";
+import { filterEvolutions, groupVisibleItems, type TFilterEvo } from "@/lib/filter";
 import type { TClientIndex, TItemKind } from "@/lib/chart-view";
 import { track as sendEvent, type TTrackEvent } from "@/lib/track";
-import { loadState, saveState, type TPersisted } from "./store";
+import { initCombobox } from "./combobox";
+import { defaultState, loadState, saveState, type TPersisted } from "./store";
 import { DEFAULT_SETTINGS, SETTINGS_STORAGE_KEY, loadSettings, saveSettings } from "./settings";
 import { initTooltip } from "./tooltip";
 
@@ -29,6 +30,8 @@ const track = (ev: TTrackEvent) => {
 let drawerItems: number[] = [];
 let drawerOpen = false;
 let searchMatches: Set<number> | null = null;
+/** Searchable group buttons (arcanas) whose own name matches the search. */
+let searchGroups = new Set<string>();
 
 // ── DOM ────────────────────────────────────────────────────────────────────
 const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) =>
@@ -41,9 +44,14 @@ const excludedEl = $("#evos-excluded");
 const separatorEl = $("#excluded-sep");
 const cardEls = new Map($$("#evos [data-id]").map((el) => [Number(el.dataset.id), el]));
 const dlcButtons = $$("[data-dlc-toggle]");
-const tagButtons = $$("[data-tag-toggle]");
-/** VS only: the stage picker and one hidden item list per stage. */
-const stageSelect = document.querySelector<HTMLSelectElement>("#stage");
+/** Group filter buttons (damage tags, arcanas), per saved field, in page order. */
+const groupButtons = new Map(
+  index.groupFilters.map((f) => [f.field, $$(`[data-group-field=${f.field}]`)])
+);
+/** VS only: the stage picker, and the stage-items line atop the loadout with one list per stage. */
+const stageInput = document.querySelector<HTMLInputElement>("#stage-input");
+const stageClear = document.querySelector<HTMLElement>("#stage-clear");
+const stageItemsEl = document.querySelector<HTMLElement>("#stage-items");
 const stageLists = $$("[data-stage]");
 const sortButton = $("[data-action=sort]");
 /** Absent without click data (stats unavailable at build) and on untracked charts. */
@@ -60,8 +68,12 @@ const loadoutGroups = {
   selectedPassives: $("[data-loadout=selected-p]", loadoutEl),
   allPassives: $("[data-loadout=all-p]", loadoutEl),
 };
-/** Passives in the order of the Passives filter buttons. */
+/** Passives in the order of the Passives filter buttons as rendered (the game's order). */
 const passiveOrder = passiveButtons.map((button) => Number(button.dataset.t));
+/** Item number -> rank in the popularity order (absent without click data). */
+const popularityRank = index.itemsByPopularity
+  ? new Map(index.itemsByPopularity.map((t, rank) => [t, rank]))
+  : null;
 const searchInput = $<HTMLInputElement>("#search");
 const searchClear = $("#search-clear");
 const drawerEl = $("#drawer");
@@ -123,9 +135,15 @@ function toggleDlc(dlc: string) {
   commit({ ...state, evolutionControls: { ...c, selectedDlcs } });
 }
 
-function toggleTag(tag: string) {
+function toggleGroup(field: TClientIndex["groupFilters"][number]["field"], key: string) {
   const c = controls();
-  commit({ ...state, evolutionControls: { ...c, selectedTags: toggled(c.selectedTags, tag) } });
+  commit({ ...state, evolutionControls: { ...c, [field]: toggled(c[field], key) } });
+}
+
+/** Every filter and sort back to the page default; panels and settings stay. */
+function resetAll() {
+  const defaults = defaultState(index.dlcs.map((d) => d.key)).evolutionControls;
+  commit({ ...state, evolutionControls: defaults });
 }
 
 function toggleItem(t: number) {
@@ -141,6 +159,19 @@ function reset(fields: ("selectedPassives" | "selectedWeapons")[]) {
   for (const field of fields) c[field] = [];
   commit({ ...state, evolutionControls: c });
 }
+
+function setStage(selectedStage: string) {
+  commit({ ...state, evolutionControls: { ...controls(), selectedStage } });
+}
+
+const stagePicker = stageInput
+  ? initCombobox({
+      input: stageInput,
+      button: $("#stage-button"),
+      listbox: $("#stage-listbox"),
+      onCommit: setStage,
+    })
+  : null;
 
 // ── Rendering ──────────────────────────────────────────────────────────────
 const setClass = (el: Element, cls: string) => {
@@ -178,19 +209,24 @@ function render() {
   const selectedPassives = toItems(c.selectedPassives);
   const selectedWeapons = toItems(c.selectedWeapons);
 
-  // Only tags this page offers: a tag saved on another chart must not empty this one.
-  const selectedTags = new Set(c.selectedTags.filter((tag) => index.tags.some((d) => d.key === tag)));
+  // Only groups this page offers: a key dropped from the data must not empty the chart.
+  const selectedGroups = index.groupFilters.map(
+    (f) => new Set(c[f.field].filter((key) => f.keys.includes(key)))
+  );
 
-  const { filtered, excluded } = filterEvolutions(index, {
+  const filterState = {
     selectedDlcs,
     selectedPassives,
     selectedWeapons,
-    selectedTags,
+    selectedGroups,
     sortByPassive: c.sortByPassive,
     sortByPopularity: c.sortByPopularity,
     passivesShowDerivedRecipes: state.passivesShowDerivedRecipes,
     weaponsShowDerivedRecipes: state.weaponsShowDerivedRecipes,
-  });
+  };
+  const { filtered, excluded } = filterEvolutions(index, filterState);
+  /** Items the group filters keep in the Weapons and Passives panels (null: no group filter on). */
+  const groupItems = groupVisibleItems(index, filterState);
   const matchesSearch = (id: number) =>
     !searchMatches || evoById.get(id)!.all.some((t) => searchMatches!.has(t));
   const visible = filtered.filter(matchesSearch);
@@ -208,30 +244,47 @@ function render() {
   const byPopularity = c.sortByPopularity && Boolean(index.order.byPopularity);
   setClass(sortButton, index.sortCls[c.sortByPassive && !byPopularity ? 1 : 0]);
   if (popularityButton) setClass(popularityButton, index.sortCls[byPopularity ? 1 : 0]);
-  for (const [i, button] of tagButtons.entries()) {
-    const tag = index.tags[i];
-    const on = selectedTags.has(tag.key);
-    setClass(button, tag.cls[on ? 1 : 0]);
-    button.setAttribute("aria-pressed", String(on));
+  for (const [i, f] of index.groupFilters.entries()) {
+    const picked = selectedGroups[i];
+    for (const button of groupButtons.get(f.field) ?? []) {
+      const on = picked.has(button.dataset.groupToggle!);
+      setClass(button, f.cls[on ? 2 : picked.size > 0 ? 0 : 1]);
+      button.setAttribute("aria-pressed", String(on));
+      if (f.searchable) {
+        // Searching keeps arcanas named like the query or listing a matched item; picked ones stay.
+        const key = button.dataset.groupToggle!;
+        button.hidden =
+          searchMatches !== null &&
+          !on &&
+          !searchGroups.has(key) &&
+          !(index.groups[key] ?? []).some((t) => searchMatches!.has(t));
+      }
+    }
   }
 
+  const inSearch = (t: number) => searchMatches === null || searchMatches.has(t);
+  const inGroups = (t: number) => groupItems === null || groupItems.has(t);
   for (const button of weaponButtons) {
     const t = Number(button.dataset.t);
     const dlc = button.dataset.dlc as keyof TClientIndex["controlCls"];
-    button.hidden = !selectedDlcs.has(dlc) || (searchMatches !== null && !searchMatches.has(t));
+    button.hidden = !selectedDlcs.has(dlc) || !inSearch(t) || !inGroups(t);
     setClass(button, index.controlCls[dlc]![selectedWeapons.has(t) ? 1 : 0]);
   }
   for (const button of passiveButtons) {
     const t = Number(button.dataset.t);
     const dlc = button.dataset.dlc as keyof TClientIndex["controlCls"];
-    button.hidden = searchMatches !== null && !searchMatches.has(t);
+    button.hidden = !inSearch(t) || !inGroups(t);
     setClass(button, index.controlCls[dlc]![selectedPassives.has(t) ? 1 : 0]);
   }
-  if (stageSelect) {
+  orderControls(byPopularity);
+
+  if (stageInput) {
     // A stage dropped from the data falls back to none.
     const stage = stageLists.some((l) => l.dataset.stage === c.selectedStage) ? c.selectedStage : "";
-    stageSelect.value = stage;
+    stagePicker!.setValue(stage);
+    stageClear!.hidden = stage === "";
     for (const list of stageLists) list.hidden = list.dataset.stage !== stage;
+    stageItemsEl!.hidden = stage === "";
   }
   setClass(resetWeaponsButton, index.resetCls[c.selectedWeapons.length === 0 ? 1 : 0]);
   setClass(resetPassivesButton, index.resetCls[c.selectedPassives.length === 0 ? 1 : 0]);
@@ -255,6 +308,28 @@ function render() {
   }
 
   document.documentElement.classList.remove("restoring");
+}
+
+/**
+ * Weapons and Passives panels in popularity order while Sort by Popularity is
+ * on, else as rendered. Moves buttons only when the order changes; the reset
+ * button stays first.
+ */
+let controlsByPopularity = false;
+function orderControls(byPopularity: boolean) {
+  const on = byPopularity && popularityRank !== null;
+  if (on === controlsByPopularity) return;
+  controlsByPopularity = on;
+  for (const buttons of [weaponButtons, passiveButtons]) {
+    const sorted = on
+      ? [...buttons].sort(
+          (a, b) =>
+            (popularityRank!.get(Number(a.dataset.t)) ?? Infinity) -
+            (popularityRank!.get(Number(b.dataset.t)) ?? Infinity)
+        )
+      : buttons;
+    sorted[0]?.parentElement?.append(...sorted);
+  }
 }
 
 // ── Loadout ────────────────────────────────────────────────────────────────
@@ -318,7 +393,8 @@ function renderLoadout(selectedPassives: Set<number>, selectedWeapons: Set<numbe
     passiveOrder.filter((t) => needed.has(t)),
     state.showPassivesLoadout
   );
-  loadoutEl.hidden = Object.values(loadoutGroups).every((group) => group.hidden);
+  loadoutEl.hidden =
+    Object.values(loadoutGroups).every((group) => group.hidden) && (stageItemsEl?.hidden ?? true);
   for (const slot of Object.values(loadoutSlots)) {
     slot.hidden = loadoutEl.hidden || !slot.contains(loadoutEl);
   }
@@ -436,8 +512,12 @@ let fuseLoading: Promise<void> | null = null;
 /** Fuse is only fetched once someone actually searches. */
 function loadFuse(): Promise<void> {
   fuseLoading ??= import("fuse.js").then(({ default: Fuse }) => {
-    fuse = new Fuse(
-      index.items.map((item, t) => ({ name: item[0], t })),
+    const arcanaDocs = index.groupFilters
+      .filter((f) => f.searchable)
+      .flatMap((f) => groupButtons.get(f.field) ?? [])
+      .map((button) => ({ name: button.getAttribute("aria-label")!, g: button.dataset.groupToggle! }));
+    fuse = new Fuse<{ name: string; t?: number; g?: string }>(
+      [...index.items.map((item, t) => ({ name: item[0], t })), ...arcanaDocs],
       { keys: ["name"], threshold: 0.3, ignoreLocation: true, minMatchCharLength: 2 }
     );
   });
@@ -455,7 +535,9 @@ async function runSearch() {
   }
   await loadFuse();
   if (searchInput.value !== query) return; // a newer keystroke owns the render
-  searchMatches = new Set(fuse!.search(trimmed).map((r) => (r.item as { t: number }).t));
+  const hits = fuse!.search(trimmed).map((r) => r.item as { t?: number; g?: string });
+  searchMatches = new Set(hits.flatMap((hit) => (hit.t === undefined ? [] : [hit.t])));
+  searchGroups = new Set(hits.flatMap((hit) => (hit.g === undefined ? [] : [hit.g])));
   render();
 }
 
@@ -487,7 +569,7 @@ function runAction(action: string, el: HTMLElement) {
       // Snapshot what was active right before wiping: a candidate "completed
       // build" the visitor assembled, then cleared to start another.
       track({ a: "reset", c: activeWire() });
-      return reset(["selectedWeapons", "selectedPassives"]);
+      return resetAll();
     case "close-drawer":
       drawerOpen = false;
       return render();
@@ -508,8 +590,13 @@ document.addEventListener("click", (e) => {
   const dlcButton = target.closest<HTMLElement>("[data-dlc-toggle]");
   if (dlcButton) return toggleDlc(dlcButton.dataset.dlcToggle!);
 
-  const tagButton = target.closest<HTMLElement>("[data-tag-toggle]");
-  if (tagButton) return toggleTag(tagButton.dataset.tagToggle!);
+  const groupButton = target.closest<HTMLElement>("[data-group-toggle]");
+  if (groupButton) {
+    const field = groupButton.dataset.groupField as TClientIndex["groupFilters"][number]["field"];
+    return toggleGroup(field, groupButton.dataset.groupToggle!);
+  }
+
+  if (stageClear && target.closest("#stage-clear")) return setStage("");
 
   const control = target.closest<HTMLElement>("[data-controls] [data-t]");
   if (control) {
@@ -531,12 +618,6 @@ const itemsInCard = (card: HTMLElement) => $$("[data-t]", card).map((el) => Numb
 document.addEventListener("change", (e) => {
   const input = e.target as HTMLInputElement;
   if (input.dataset.setting) return applySetting(input.dataset.setting, input.checked);
-  if (stageSelect && e.target === stageSelect) {
-    return commit({
-      ...state,
-      evolutionControls: { ...controls(), selectedStage: stageSelect.value },
-    });
-  }
   if (input.closest("#drawer") && input.dataset.t) toggleItem(Number(input.dataset.t));
 });
 

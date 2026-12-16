@@ -7,15 +7,13 @@ import type { TStage, TStageItem } from "@/data/game-data";
 import type { TItem } from "@/data/types";
 import { DLC_LABELS } from "@/lib/dlc";
 
+type TStageIcon = { icon: string; name: string; count: number; tip: string };
+
 export type TStageView = {
-  /** DLC groups for the <select>, in the game's DLC order. */
-  groups: { label: string; stages: { key: string; name: string }[] }[];
-  stages: {
-    key: string;
-    name: string;
-    items: { icon: string; name: string; count: number; tip: string }[];
-    yellowSign: { icon: string; name: string }[];
-  }[];
+  /** Combobox options, in the game's stage order: name plus a DLC note. */
+  options: { key: string; name: string; dlc: string }[];
+  /** Each stage's items as two loadout-style blocks. Yellow Sign items join the passives. */
+  stages: { key: string; name: string; weapons: TStageIcon[]; passives: TStageIcon[] }[];
 };
 
 /** "4 on the map: 1 always there, 3 may spawn", plus any condition. */
@@ -35,26 +33,33 @@ export function stageItemTip(name: string, item: TStageItem): string {
 }
 
 export function buildStageView(stages: TStage[], itemByKey: (key: string) => TItem): TStageView {
-  const groups: TStageView["groups"] = [];
-  for (const stage of stages) {
-    const label = DLC_LABELS[stage.dlc].full;
-    let group = groups.find((g) => g.label === label);
-    if (!group) groups.push((group = { label, stages: [] }));
-    group.stages.push({ key: stage.key, name: stage.name });
-  }
+  const icon = (key: string, count: number, tip: (name: string) => string) => {
+    const { name, image } = itemByKey(key);
+    return { icon: image, name, count, tip: tip(name) };
+  };
+  const isPassive = (key: string) => itemByKey(key).type === "passive";
   return {
-    groups,
-    stages: stages.map((stage) => ({
+    options: stages.map((stage) => ({
       key: stage.key,
       name: stage.name,
-      items: stage.items.map((item) => {
-        const { name, image } = itemByKey(item.key);
-        return { icon: image, name, count: item.count, tip: stageItemTip(name, item) };
-      }),
-      yellowSign: stage.yellowSign.map((key) => {
-        const { name, image } = itemByKey(key);
-        return { icon: image, name };
-      }),
+      dlc: DLC_LABELS[stage.dlc].full,
     })),
+    stages: stages.map((stage) => {
+      const placed = stage.items.map((item) => ({
+        passive: isPassive(item.key),
+        view: icon(item.key, item.count, (name) => stageItemTip(name, item)),
+      }));
+      return {
+        key: stage.key,
+        name: stage.name,
+        weapons: placed.filter((p) => !p.passive).map((p) => p.view),
+        passives: [
+          ...placed.filter((p) => p.passive).map((p) => p.view),
+          ...stage.yellowSign.map((key) =>
+            icon(key, 1, (name) => `${name}: needs the Yellow Sign relic`)
+          ),
+        ],
+      };
+    }),
   };
 }
