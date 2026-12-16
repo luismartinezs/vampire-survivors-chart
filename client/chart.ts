@@ -427,7 +427,7 @@ function openDrawer(items: number[]) {
   renderDrawer(toItems(controls().selectedPassives), toItems(controls().selectedWeapons));
 }
 
-/** Shows a tag or arcana in the drawer: a checkbox to pick it, its wiki link and what it does. */
+/** Shows a tag or arcana in the drawer: a checkbox to pick it and its wiki link. */
 function openGroupDrawer(button: HTMLElement) {
   if (!state.isRecipeDrawerEnabled || !drawerGroupRow) return;
   drawerItems = [];
@@ -436,15 +436,13 @@ function openGroupDrawer(button: HTMLElement) {
   const name = button.getAttribute("aria-label")!;
   drawerPanel.setAttribute("aria-label", name);
   const row = drawerGroupRow.content.firstElementChild!.cloneNode(true) as HTMLElement;
-  const [checkbox, iconEl, text] = Array.from(row.children) as HTMLElement[];
+  const [checkbox, iconEl, link] = Array.from(row.children) as HTMLElement[];
   checkbox.dataset.groupKey = button.dataset.groupToggle!;
   checkbox.dataset.groupField = button.dataset.groupField!;
   checkbox.setAttribute("aria-label", `Filter by ${name}`);
   iconEl.className = `${iconEl.className} ${button.firstElementChild!.className}`;
-  const link = text.querySelector("a")!;
-  link.href = button.dataset.href!;
+  (link as HTMLAnchorElement).href = button.dataset.href!;
   link.textContent = name;
-  text.querySelector("p")!.textContent = button.dataset.desc!;
   drawerList.replaceChildren(row);
 }
 

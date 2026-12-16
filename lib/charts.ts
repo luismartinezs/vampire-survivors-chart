@@ -51,8 +51,7 @@ export type TGroupButton = {
   label: string;
   icon: string;
   tip: string;
-  /** Shown in the drawer when the button is clicked, under a link to the wiki. */
-  description: string;
+  /** Wiki page, linked from the drawer when the button is clicked. */
   href: string;
   /** Item names. */
   items: string[];
@@ -80,7 +79,6 @@ const arcanaButton = (arcana: (typeof arcanas)[number]): TGroupButton => ({
   label: arcana.name,
   icon: `icon-arcana-${arcana.id}`,
   tip: `${arcana.name}: ${arcana.description}`,
-  description: arcana.description,
   href: `${WIKI_BASE_URL}/${arcanaWikiPath(arcana.name)}`,
   items: arcana.items.map(nameOf),
 });
@@ -98,7 +96,6 @@ const vsGroupFilters: TGroupFilter[] = [
           label: tag.label,
           icon: tag.icon,
           tip: `Recipes with a ${tag.label} weapon`,
-          description: `Keeps the recipes with a weapon that deals ${tag.label} damage.`,
           href: `${WIKI_BASE_URL}/${tag.label}_damage`,
           items: Object.entries(itemTags)
             .filter(([, tags]) => tags.includes(tag.key))

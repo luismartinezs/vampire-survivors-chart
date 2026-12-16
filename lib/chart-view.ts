@@ -229,7 +229,6 @@ export function buildChartView(chart: TChart, clicks?: ReadonlyMap<string, TClic
           key: b.key,
           label: b.label,
           tip: b.tip,
-          description: b.description,
           href: b.href,
           icon: cn(GROUP_ICON[f.look], b.icon),
           cls: GROUP_TOGGLE[0],

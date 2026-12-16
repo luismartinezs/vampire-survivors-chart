@@ -36,7 +36,7 @@
       {%- if not loop.first %}<span class="hidden h-9 w-px bg-primary-500/60 sm:block" aria-hidden="true"></span>{% endif %}
       <div class="flex flex-wrap justify-center items-center gap-1 sm:gap-1.5" role="group" aria-label="{{ row.label }}">
         {%- for button in row.buttons %}
-        <button type="button" class="{{ button.cls }}" data-group-toggle="{{ button.key }}" data-group-field="{{ row.field }}" aria-pressed="false" aria-label="{{ button.label }}" data-tip="{{ button.tip }}" data-desc="{{ button.description }}" data-href="{{ button.href }}"><span class="{{ button.icon }}" aria-hidden="true"></span></button>
+        <button type="button" class="{{ button.cls }}" data-group-toggle="{{ button.key }}" data-group-field="{{ row.field }}" aria-pressed="false" aria-label="{{ button.label }}" data-tip="{{ button.tip }}" data-href="{{ button.href }}"><span class="{{ button.icon }}" aria-hidden="true"></span></button>
         {%- endfor %}
       </div>
       {%- endfor %}
@@ -223,16 +223,12 @@
       <span class="text-sm font-medium text-slate-200"></span>
     </li>
   </template>
-  {#- The drawer's row for a clicked tag or arcana: pick it, read what it does. -#}
+  {#- The drawer's row for a clicked tag or arcana: pick it, or open its wiki page. -#}
   <template id="drawer-group-row">
-    {#- Bottom padding on phones keeps the text clear of the fixed corner buttons. -#}
-    <li class="flex items-start gap-2 pb-14 sm:gap-3 sm:pb-0">
-      <input type="checkbox" class="mt-1 size-4 shrink-0 cursor-pointer accent-primary-400 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white/60">
+    <li class="flex items-center gap-2 whitespace-nowrap sm:gap-3">
+      <input type="checkbox" class="size-4 shrink-0 cursor-pointer accent-primary-400 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white/60">
       <span class="shrink-0" aria-hidden="true"></span>
-      <div class="min-w-0 max-w-md">
-        <a target="_blank" rel="noreferrer noopener" class="text-sm font-medium text-slate-50 underline-offset-2 hover:underline"></a>
-        <p class="mt-0.5 text-xs text-slate-200 sm:text-sm"></p>
-      </div>
+      <a target="_blank" rel="noreferrer noopener" class="text-sm font-medium text-slate-50 underline-offset-2 hover:underline"></a>
     </li>
   </template>
 </div>
