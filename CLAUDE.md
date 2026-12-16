@@ -19,6 +19,9 @@ pnpm test       # Vitest (filter logic)
 ./scripts/engineering/native-pixel-size.py --css <file.css> # Shrink upscaled sprites already in a CSS file
 ./scripts/engineering/get-classes.sh <file.css>             # Extract CSS classes
 
+# Vampire Survivors item order: data/vs-game-order.json from a Steam install (re-run after adding items or a game update)
+uv run --no-project --with UnityPy==1.25.4 scripts/engineering/extract-vs-order.py "<game dir>"
+
 # Warhammer Survivors: data/warhammer.json, styles/warhammer/items.css, site/static/logos/ from a Steam install (needs cwebp)
 uv run --no-project --with UnityPy==1.25.4 --with Pillow scripts/engineering/extract-warhammer.py "<game dir>"
 # Full walkthrough for a new game build (full release, DLC): context/engineering/guides/warhammer-survivors-update.md
@@ -57,6 +60,7 @@ Generated files (`site/data/`, `site/static/assets/`, `dist/`, `.tools/`) are gi
 ### Key Files
 
 - `lib/filter.ts`: filtering. `buildFilterIndex` (build time) resolves derived recipes into flat per-evolution lists; `filterEvolutions` (browser) applies the selection. Tested in `lib/filter.test.ts`
+- `data/game-order.ts`: the VS chart lists weapons, passives and evolutions in the game's own order (its weapon tables), kept in `data/vs-game-order.json`; source order in `data/*.ts` does not matter. The build fails on an item with no place
 - `lib/charts.ts`: the charts (VS, w40k, aos): their data, DLC toggles, storage key, and whether clicks are tracked
 - `lib/chart-view.ts`: chart view model; resolves all class strings with `cn()` so templates and runtime class swaps stay identical
 - `site/templates/`: `base.html`, `chart.html` (every chart page; `site/content/*.md` picks the chart and page copy via front matter `extra`), `stats.html`, `components.html` (Tera v2 components: icons, item sprite, stats widgets)

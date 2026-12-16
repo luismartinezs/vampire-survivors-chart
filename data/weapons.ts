@@ -2,6 +2,7 @@ import { ensureWikiPaths, mergeIntoNestedObjects } from "@/lib/utils";
 import { TItem } from "./types";
 import { base, lotm, todf, em, og, otc, ed, ante, lotbm } from "./constants";
 import { weaponWikiPaths } from "./wikiPaths";
+import { sortByGameOrder } from "./game-order";
 
 const baseWeapons: Record<string, Omit<TItem, "type" | "dlc">> = {
   whip: {
@@ -1368,6 +1369,9 @@ const _weapons = {
   ...mergeIntoNestedObjects(_evolvedWeapons, { evolved: true }),
 };
 
-export const weapons = mergeIntoNestedObjects<typeof _weapons, { type: "weapon" }>(_weapons, {
-  type: "weapon" as const,
-}) as Record<string, TItem>;
+/** In the game's order (data/game-order.ts), not this file's. */
+export const weapons = sortByGameOrder(
+  mergeIntoNestedObjects<typeof _weapons, { type: "weapon" }>(_weapons, {
+    type: "weapon" as const,
+  }) as Record<string, TItem>
+);

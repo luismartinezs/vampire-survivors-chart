@@ -1,5 +1,7 @@
 import { TWeaponEvolution } from "./types";
 import { items } from "./items";
+import { weapons } from "./weapons";
+import { sortEvolutionsByGameOrder } from "./game-order";
 import { base, otc, em, lotm, og, todf, ed, ante, lotbm } from "./constants";
 
 const baseEvolutions: TWeaponEvolution[] = [
@@ -1580,14 +1582,18 @@ const anteEvolutions: TWeaponEvolution[] = [
   },
 ];
 
-export const evolutions = [
-  ...baseEvolutions.map((evolution) => ({ ...evolution, dlc: base })),
-  ...lotmEvolutions.map((evolution) => ({ ...evolution, dlc: lotm })),
-  ...lotbmEvolutions.map((evolution) => ({ ...evolution, dlc: lotbm })),
-  ...todfEvolutions.map((evolution) => ({ ...evolution, dlc: todf })),
-  ...emEvolutions.map((evolution) => ({ ...evolution, dlc: em })),
-  ...ogEvolutions.map((evolution) => ({ ...evolution, dlc: og })),
-  ...otcEvolutions.map((evolution) => ({ ...evolution, dlc: otc })),
-  ...edEvolutions.map((evolution) => ({ ...evolution, dlc: ed })),
-  ...anteEvolutions.map((evolution) => ({ ...evolution, dlc: ante })),
-];
+/** In the game's order (data/game-order.ts), not this file's. */
+export const evolutions = sortEvolutionsByGameOrder(
+  [
+    ...baseEvolutions.map((evolution) => ({ ...evolution, dlc: base })),
+    ...lotmEvolutions.map((evolution) => ({ ...evolution, dlc: lotm })),
+    ...lotbmEvolutions.map((evolution) => ({ ...evolution, dlc: lotbm })),
+    ...todfEvolutions.map((evolution) => ({ ...evolution, dlc: todf })),
+    ...emEvolutions.map((evolution) => ({ ...evolution, dlc: em })),
+    ...ogEvolutions.map((evolution) => ({ ...evolution, dlc: og })),
+    ...otcEvolutions.map((evolution) => ({ ...evolution, dlc: otc })),
+    ...edEvolutions.map((evolution) => ({ ...evolution, dlc: ed })),
+    ...anteEvolutions.map((evolution) => ({ ...evolution, dlc: ante })),
+  ],
+  weapons
+);

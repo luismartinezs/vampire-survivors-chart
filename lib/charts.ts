@@ -10,6 +10,7 @@ import { passives } from "@/data/passives";
 import { weapons } from "@/data/weapons";
 import { ageOfSigmar, warhammer40k } from "@/data/warhammer";
 import { aos, w40k } from "@/data/constants";
+import { VS_DLCS } from "@/data/game-order";
 import type { TDlc, TItem, TLegendNote, TWeaponEvolution } from "@/data/types";
 
 export type TChart = {
@@ -38,8 +39,6 @@ export type TChart = {
 };
 
 const WARHAMMER_SOURCES = ["data/warhammer.json", "data/warhammer.ts"];
-
-const VS_DLCS: TDlc[] = ["base", "lotm", "lotbm", "todf", "em", "og", "otc", "ed", "ante"];
 
 const warhammerChart = (
   key: string,

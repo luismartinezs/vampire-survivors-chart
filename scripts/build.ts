@@ -26,6 +26,9 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import * as esbuild from "esbuild";
+import { missingGameOrder } from "@/data/game-order";
+import { passives } from "@/data/passives";
+import { weapons } from "@/data/weapons";
 import { buildChartView } from "@/lib/chart-view";
 import { CHARTS } from "@/lib/charts";
 import { buildLlmsTxt } from "@/lib/llms";
@@ -121,6 +124,13 @@ async function loadStats(trackUrl: string): Promise<TStatsResponse | null> {
 }
 
 async function buildData(trackUrl: string) {
+  // Every VS item needs its place in the game's order (data/game-order.ts).
+  const unplaced = [...missingGameOrder(weapons), ...missingGameOrder(passives)];
+  if (unplaced.length) {
+    throw new Error(
+      `not in data/vs-game-order.json: ${unplaced.join(", ")}. Run scripts/engineering/extract-vs-order.py`
+    );
+  }
   for (const chart of CHARTS) {
     const view = buildChartView(chart);
     writeJson(`chart-${chart.key}.json`, view.page);

@@ -1,6 +1,7 @@
 import { ensureWikiPaths, mergeIntoNestedObjects } from "@/lib/utils";
 import { passiveWikiPaths } from "./wikiPaths";
 import { TItem } from "./types";
+import { sortByGameOrder } from "./game-order";
 import { em, ante, og, base } from "./constants";
 
 const _passives: Record<string, Omit<TItem, "type">> = ensureWikiPaths(
@@ -174,7 +175,9 @@ const _passives: Record<string, Omit<TItem, "type">> = ensureWikiPaths(
   passiveWikiPaths
 );
 
-// typescript... too complicated
-export const passives = mergeIntoNestedObjects<typeof _passives, { type: "passive" }>(_passives, {
-  type: "passive" as const,
-}) as Record<string, TItem>;
+/** In the game's order (data/game-order.ts), not this file's. */
+export const passives = sortByGameOrder(
+  mergeIntoNestedObjects<typeof _passives, { type: "passive" }>(_passives, {
+    type: "passive" as const,
+  }) as Record<string, TItem>
+);
