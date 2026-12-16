@@ -11,7 +11,7 @@ import { weapons } from "@/data/weapons";
 import { ageOfSigmar, warhammer40k } from "@/data/warhammer";
 import { aos, w40k } from "@/data/constants";
 import { VS_DLCS } from "@/data/game-order";
-import { TAGS, itemTags } from "@/data/game-data";
+import { TAGS, itemTags, stages, type TStage } from "@/data/game-data";
 import type { TDlc, TItem, TLegendNote, TWeaponEvolution } from "@/data/types";
 
 export type TChart = {
@@ -39,6 +39,8 @@ export type TChart = {
   sources: string[];
   /** Damage-tag filter row: the tags, and each item's tags by item name. */
   tags?: { defs: readonly TTagDef[]; byItem: ReadonlyMap<string, readonly string[]> };
+  /** Stage picker: the chart items on each stage's map, by record key. */
+  stages?: TStage[];
 };
 
 export type TTagDef = { key: string; label: string; icon: string };
@@ -87,7 +89,9 @@ export const CHARTS: TChart[] = [
       "data/passives.ts",
       "data/weapons.ts",
       "data/vs-tags.json",
+      "data/vs-stages.json",
     ],
+    stages,
     tags: {
       defs: TAGS,
       byItem: new Map(

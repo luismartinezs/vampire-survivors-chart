@@ -62,6 +62,7 @@ Generated files (`site/data/`, `site/static/assets/`, `dist/`, `.tools/`) are gi
 
 - `lib/filter.ts`: filtering. `buildFilterIndex` (build time) resolves derived recipes into flat per-evolution lists; `filterEvolutions` (browser) applies the selection. Tested in `lib/filter.test.ts`
 - `data/game-order.ts`: the VS chart lists weapons, passives and evolutions in the game's own order (its weapon tables), kept in `data/vs-game-order.json`; source order in `data/*.ts` does not matter. The build fails on an item with no place
+- `data/game-data.ts`: VS damage tags (`data/vs-tags.json`, the Fire/Blood/Hell filter row) and the chart items on each stage's map (`data/vs-stages.json`, the stage picker, view model in `lib/stage-view.ts`), both extracted from the game files
 - `lib/charts.ts`: the charts (VS, w40k, aos): their data, DLC toggles, storage key, and whether clicks are tracked
 - `lib/chart-view.ts`: chart view model; resolves all class strings with `cn()` so templates and runtime class swaps stay identical
 - `site/templates/`: `base.html`, `chart.html` (every chart page; `site/content/*.md` picks the chart and page copy via front matter `extra`), `stats.html`, `components.html` (Tera v2 components: icons, item sprite, stats widgets)

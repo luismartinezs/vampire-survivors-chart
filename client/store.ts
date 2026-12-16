@@ -28,6 +28,8 @@ export type TEvolutionControls = {
   selectedDlcs: string[];
   /** Damage tags (FIRE, BLOOD, HELL); none selected shows every recipe. */
   selectedTags: string[];
+  /** Stage key (data/vs-stages.json) whose map items are shown; "" for none. */
+  selectedStage: string;
   selectedPassives: string[];
   selectedWeapons: string[];
 };
@@ -54,6 +56,7 @@ export function defaultState(allDlcs: string[]): TPersisted {
       sortByPopularity: false,
       selectedDlcs: [...allDlcs],
       selectedTags: [],
+      selectedStage: "",
       selectedPassives: [],
       selectedWeapons: [],
     },
@@ -76,6 +79,7 @@ function merge(defaults: TPersisted, stored: Partial<TPersisted>): TPersisted {
       sortByPopularity: bool(c.sortByPopularity, d.sortByPopularity),
       selectedDlcs: isStringArray(c.selectedDlcs) ? c.selectedDlcs : d.selectedDlcs,
       selectedTags: isStringArray(c.selectedTags) ? c.selectedTags : d.selectedTags,
+      selectedStage: typeof c.selectedStage === "string" ? c.selectedStage : d.selectedStage,
       selectedPassives: isStringArray(c.selectedPassives) ? c.selectedPassives : d.selectedPassives,
       selectedWeapons: isStringArray(c.selectedWeapons) ? c.selectedWeapons : d.selectedWeapons,
     },

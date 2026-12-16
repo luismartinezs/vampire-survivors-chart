@@ -42,6 +42,9 @@ const separatorEl = $("#excluded-sep");
 const cardEls = new Map($$("#evos [data-id]").map((el) => [Number(el.dataset.id), el]));
 const dlcButtons = $$("[data-dlc-toggle]");
 const tagButtons = $$("[data-tag-toggle]");
+/** VS only: the stage picker and one hidden item list per stage. */
+const stageSelect = document.querySelector<HTMLSelectElement>("#stage");
+const stageLists = $$("[data-stage]");
 const sortButton = $("[data-action=sort]");
 /** Absent without click data (stats unavailable at build) and on untracked charts. */
 const popularityButton = document.querySelector<HTMLElement>("[data-action=sort-popularity]");
@@ -223,6 +226,12 @@ function render() {
     const dlc = button.dataset.dlc as keyof TClientIndex["controlCls"];
     button.hidden = searchMatches !== null && !searchMatches.has(t);
     setClass(button, index.controlCls[dlc]![selectedPassives.has(t) ? 1 : 0]);
+  }
+  if (stageSelect) {
+    // A stage dropped from the data falls back to none.
+    const stage = stageLists.some((l) => l.dataset.stage === c.selectedStage) ? c.selectedStage : "";
+    stageSelect.value = stage;
+    for (const list of stageLists) list.hidden = list.dataset.stage !== stage;
   }
   setClass(resetWeaponsButton, index.resetCls[c.selectedWeapons.length === 0 ? 1 : 0]);
   setClass(resetPassivesButton, index.resetCls[c.selectedPassives.length === 0 ? 1 : 0]);
@@ -522,6 +531,12 @@ const itemsInCard = (card: HTMLElement) => $$("[data-t]", card).map((el) => Numb
 document.addEventListener("change", (e) => {
   const input = e.target as HTMLInputElement;
   if (input.dataset.setting) return applySetting(input.dataset.setting, input.checked);
+  if (stageSelect && e.target === stageSelect) {
+    return commit({
+      ...state,
+      evolutionControls: { ...controls(), selectedStage: stageSelect.value },
+    });
+  }
   if (input.closest("#drawer") && input.dataset.t) toggleItem(Number(input.dataset.t));
 });
 

@@ -12,6 +12,7 @@
 import { PASSIVE_IDS, WEAPON_IDS, DLC_IDS } from "@/data/ids";
 import type { TDlc, TItem } from "@/data/types";
 import type { TChart } from "@/lib/charts";
+import { buildStageView } from "@/lib/stage-view";
 import { DLC_LABELS, dlcClasses } from "@/lib/dlc";
 import {
   buildFilterIndex,
@@ -180,6 +181,9 @@ export function buildChartView(chart: TChart, popularity?: TFilterIndexOptions["
     sortCls: client.sortCls[0],
     hasPopularity: Boolean(filterIndex.order.byPopularity),
     tags: (chart.tags?.defs ?? []).map((tag) => ({ ...tag, cls: TAG_TOGGLE[0] })),
+    stagePicker: chart.stages
+      ? buildStageView(chart.stages, (key) => (weapons[key] ?? passives[key])!)
+      : null,
     resetCls: resetCls[1],
     collapsible: { closed: client.collapsibleCls[0], open: client.collapsibleCls[1] },
     weapons: Object.values(weapons)
