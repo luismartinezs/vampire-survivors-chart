@@ -91,6 +91,9 @@ export const encodeEvo = (id: number): string => `e${id}`;
 /** Decode a wire id back to display metadata, if known. */
 export const decodeWire = (wire: string): TWireMeta | undefined => wireToMeta.get(wire);
 
+/** Every known wire id (weapons, passives, DLCs, evolutions). */
+export const allWires = (): string[] => [...wireToMeta.keys()];
+
 /** Category implied by a wire id's prefix char. */
 export function wireCategory(wire: string): TWireCategory | undefined {
   switch (wire[0]) {

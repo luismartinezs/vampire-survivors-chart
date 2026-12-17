@@ -1,4 +1,4 @@
-import { decodeWire, wireCategory, type TWireCategory } from "@/lib/wire";
+import { allWires, decodeWire, wireCategory, type TWireCategory } from "@/lib/wire";
 
 export type TCategory = TWireCategory; // "dlc" | "weapon" | "passive" | "evo"
 
@@ -105,6 +105,28 @@ export async function fetchRawStats(
   } catch {
     return null;
   }
+}
+
+/**
+ * Made-up stats in the Worker's response shape, for dev builds: they never read
+ * the tracker, whose /stats scans the whole clicks table against the D1 free
+ * plan's daily read allowance. Deterministic per wire id, so rebuilds match.
+ */
+export function dummyRawStats(): TStatsResponse {
+  const totals = allWires().map((event): TRawTotal => {
+    let h = 2166136261;
+    for (const ch of event) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+    const last7 = 5 + (h % 400);
+    const prev7 = 5 + ((h >>> 9) % 400);
+    return {
+      event,
+      total: last7 + prev7 + ((h >>> 3) % 8000),
+      d_today: Math.floor(last7 / 7),
+      d_last7: last7,
+      d_prev7: prev7,
+    };
+  });
+  return { ok: true, totals: totals.sort((a, b) => b.total - a.total) };
 }
 
 /** Validate a raw stats payload (from the Worker or a published snapshot). */

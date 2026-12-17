@@ -15,7 +15,8 @@
  * build.json, each chart's last data change for the sitemap and JSON-LD.
  *
  * Usage: tsx scripts/build.ts [--dev]
- *   --dev  unminified JS with sourcemaps, for local iteration.
+ *   --dev  unminified JS with sourcemaps, for local iteration. Uses dummy stats
+ *          and never calls the tracker (its /stats spends the D1 free-tier reads).
  *
  * Ads and Umami are only emitted for production deploys (VERCEL_ENV=production,
  * or ANALYTICS=1 on another host), so local and preview builds don't pollute them.
@@ -34,6 +35,7 @@ import { CHARTS } from "@/lib/charts";
 import { buildLlmsTxt } from "@/lib/llms";
 import {
   clicksByEvent,
+  dummyRawStats,
   fetchRawStats,
   parseRawStats,
   shapeStats,
@@ -105,9 +107,13 @@ async function withRetries<T>(attempts: number, fn: () => Promise<T | null>): Pr
  * limit) never replaces real numbers with the "not available" page.
  */
 async function loadStats(trackUrl: string): Promise<TStatsResponse | null> {
+  if (dev) {
+    log("stats", "dummy data (dev builds never read the tracker)");
+    return dummyRawStats();
+  }
   const token = process.env.STATS_TOKEN;
   if (trackUrl && token) {
-    const raw = await withRetries(dev ? 1 : 3, () =>
+    const raw = await withRetries(3, () =>
       fetchRawStats(process.env.STATS_URL ?? trackUrl, token)
     );
     if (raw) {
@@ -150,7 +156,7 @@ async function buildData(trackUrl: string) {
 
   const stats = raw ? shapeStats(raw.totals) : null;
   writeJson("stats.json", buildStatsView(stats, new Date()));
-  if (raw) writeFileSync(path.join(ASSETS_DIR, "..", STATS_SNAPSHOT), JSON.stringify(raw));
+  if (raw && !dev) writeFileSync(path.join(ASSETS_DIR, "..", STATS_SNAPSHOT), JSON.stringify(raw));
 }
 
 async function buildScripts(trackUrl: string) {

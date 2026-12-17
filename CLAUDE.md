@@ -46,7 +46,7 @@ A static site of weapon evolution charts: Vampire Survivors at `/`, and Warhamme
 
 Build pipeline (`scripts/build.ts`):
 
-1. Tracker Worker `/stats` → `site/data/stats.json` via `lib/stats.ts` + `lib/stats-view.ts`; also published as `/stats-snapshot.json`, the fallback when the tracker fails
+1. Tracker Worker `/stats` → `site/data/stats.json` via `lib/stats.ts` + `lib/stats-view.ts`; also published as `/stats-snapshot.json`, the fallback when the tracker fails. `--dev` builds (`pnpm dev`) use made-up stats (`dummyRawStats`) and never call the tracker: each `/stats` call scans the whole `clicks` table against the D1 daily read allowance
 2. For each chart in `lib/charts.ts`: `data/*.ts` → `site/data/chart-<key>.json` (template view model) and `chart-client-<key>.json` (compact filter index), via `lib/chart-view.ts`. The tracked chart also gets its evolution clicks from step 1 for Sort by Popularity (the button is left out when stats are unavailable), so the daily deploy refreshes that order
 3. `client/*.ts` → hashed ES modules (esbuild); fuse.js is a lazy chunk loaded on first search
 4. `styles/site.css` → Tailwind CSS inlined into every page; `styles/sprites.css` (VS) and `styles/sprites-warhammer.css` → icon stylesheets loaded without blocking first paint, one per page (`extra.sprites`)
