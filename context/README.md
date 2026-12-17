@@ -17,6 +17,7 @@ project-root/
 ├── public/               Static assets
 ├── scripts/              Automation scripts
 ├── styles/               CSS and icon sprites
+├── BACKLOG.md            Pending work, ranked (doctrine/backlog.md)
 ├── CLAUDE.md             AI agent instructions
 └── README.md             Quick-start guide
 ```
@@ -27,8 +28,7 @@ Project-specific knowledge that is not portable across projects.
 
 ```
 context/
-├── product/              Specs, backlogs, feature tickets
-│   ├── BACKLOG.md        Performance backlog with prioritized items
+├── product/              Specs and feature tickets (pending work is in BACKLOG.md at the root)
 │   └── tickets/          Individual feature/bug specs
 ├── engineering/          Guides and how-tos for this codebase
 │   ├── guides/           Step-by-step procedures: game updates (vampire-survivors-update.md,
