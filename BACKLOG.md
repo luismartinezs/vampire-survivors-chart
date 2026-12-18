@@ -20,10 +20,3 @@ Context: `styles/sprites.css`, `styles/sprites-warhammer.css` and the per-DLC fo
 image files instead of CSS. Already done on 2026-06-11: about 190 dead icon classes removed and the PNGs
 turned into lossless WebP (CSS went from 861 KB to 266 KB raw).
 Size: large.
-
-### ante-passive-styling: Ante Chamber passives use the DLC's colours
-Why: left open in the Balatro DLC task list: "add passive button style for ante" and "Outer Saboteur
-passive should have ante colors". Not checked against the current Zola site; it may already hold.
-Done when: the Ante Chamber passive buttons, Outer Saboteur included, use the same colours as the other
-Ante Chamber items.
-Context: `styles/ante/`, `context/product/tickets/balatro-dlc/tasks.md`.
