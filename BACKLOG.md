@@ -6,6 +6,19 @@ Pending work for vsevochart, in the format of `doctrine/backlog.md`. Order is pr
 
 ## Next
 
+### popular-sort-vs-stats: The chart's Popular sort and the stats page agree, or say why they differ
+Why: the owner saw that sorting the chart by Popular gives a different order from the stats page (19 Dec 2026).
+Needs owner: which one? (a) Popular uses all-time clicks, like the stats page; (b) the stats page gets a "14 days"
+column and opens sorted by it, like Popular; (c) both orders stay, and each page says which period it ranks by.
+Done when: the owner's choice is live in the build, the two orders match for the same period (checked against one set
+of stats, for recipes, weapons and passives), and the Popular button's tooltip matches what it does.
+Context: `lib/stats.ts` (`clicksByEvent`, `rank`), `lib/filter.ts` (`sortByPopularity`, `rankItems`),
+`lib/stats-view.ts` and `client/stats.ts` (the tables), `site/templates/chart.html` (the button and its tooltip).
+
+- Cause, from the code: Popular ranks by clicks in the last 14 days, with all-time clicks only breaking ties. It was
+  made so on purpose, so new DLC items climb within days. The stats page ranks by all-time clicks, and its columns
+  (today, 7 days, total) have no 14-day one, so no sort there reproduces the chart's order.
+
 ## Later
 
 ### perf-01-static-icon-files: Item icons load as image files, not base64 in CSS
