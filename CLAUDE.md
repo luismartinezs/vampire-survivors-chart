@@ -103,7 +103,7 @@ Icons are CSS background-image classes with base64-encoded lossless WebP data UR
 ### Analytics and deployment
 
 - Hosted on Cloudflare Workers static assets (`wrangler.jsonc`, no Worker script, so requests are free and unmetered; moved off Vercel on 2026-11-19 after its Hobby edge-request limit paused the site). Redirects and headers are `site/static/_redirects` and `_headers`. The apex `vsevochart.com` 301s to `www` through a zone redirect rule. Env: `NEXT_PUBLIC_TRACK_URL` (tracker Worker origin, baked into the client), `STATS_TOKEN` (build-time stats fetch)
-- Ads and Umami are only emitted when `ANALYTICS=1` (set by `./deploy`) or `VERCEL_ENV=production`
+- Umami is only emitted when `ANALYTICS=1` (set by `./deploy`) or `VERCEL_ENV=production`
 - `.github/workflows/deploy.yml` runs `./deploy` on push to `main` and daily, which refreshes `/stats` (secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `STATS_TOKEN`, `NEXT_PUBLIC_TRACK_URL`)
 - Only the VS chart sends clicks to the tracker (`tracked` in `lib/charts.ts`): wire ids in `data/ids.ts` are VS-only, and Warhammer evolution ids would collide with VS ones
 - `tracker/` is a separate Cloudflare Worker + D1 click counter on the free plan: 10 ms CPU per request and 5M D1 rows read per day for the whole account. `/stats` only reads the small `clicks` table; never aggregate the `events` table per request, and don't run heavy queries against production D1 (one exploratory query blew the daily read quota)

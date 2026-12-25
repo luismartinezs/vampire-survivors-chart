@@ -6,8 +6,8 @@
  * page with everything it loads (scripts, the lazy Fuse chunk, sprites, fonts,
  * logos). Pages go to the network first, so online visitors always get the
  * current deploy; the cached copy answers when the network fails or stalls.
- * Hashed assets come from the cache. Cross-origin requests (tracker, Umami,
- * ads) are left alone.
+ * Hashed assets come from the cache. Cross-origin requests (tracker, Umami)
+ * are left alone.
  *
  * A new deploy changes VERSION only when a cached file changes; the new worker
  * then caches the new set and drops the old one. /stats is left out on purpose:

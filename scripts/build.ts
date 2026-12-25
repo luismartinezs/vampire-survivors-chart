@@ -18,8 +18,8 @@
  *   --dev  unminified JS with sourcemaps, for local iteration. Uses dummy stats
  *          and never calls the tracker (its /stats spends the D1 free-tier reads).
  *
- * Ads and Umami are only emitted for production deploys (VERCEL_ENV=production,
- * or ANALYTICS=1 on another host), so local and preview builds don't pollute them.
+ * Umami is only emitted for production deploys (VERCEL_ENV=production,
+ * or ANALYTICS=1 on another host), so local and preview builds don't pollute it.
  */
 
 import { execFileSync } from "node:child_process";
