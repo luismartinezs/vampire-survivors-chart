@@ -1,6 +1,6 @@
 /**
  * Inlined into <head> and run before first paint, so that the page never jumps.
- * Decides whether this visitor sees the links to our game (Wizard Survivors):
+ * Decides whether this visitor sees the links to our game (Magi Survivors):
  * SHARE of all browsers do, and each keeps its answer. The class `demo` on <html>
  * shows them (site/templates/components.html). Whoever closes them never sees
  * them again. `?demo=1` in the address shows them anyway, to look at them.

@@ -64,7 +64,7 @@
 <button type="button" data-sort="{{ col }}" aria-sort="{{ 'descending' if active else 'none' }}" class="items-center gap-0.5 uppercase tracking-wider cursor-pointer transition-colors hover:text-white/70 focus-visible:outline-none focus-visible:text-white/80 {{ 'flex' if mobile else 'hidden sm:flex' }} {{ 'justify-end' if align == 'right' else 'justify-start' }} {{ 'text-primary-300/80' if active else 'text-white/30' }} {{ cls }}"><span class="truncate">{{ label }}</span><span aria-hidden="true" data-arrow>{{ '▼' if active else '' }}</span></button>
 {%- endcomponent sort_header %}
 
-{#- Links to our own game, Wizard Survivors, on the chart pages. Only visitors
+{#- Links to our own game, Magi Survivors, on the chart pages. Only visitors
     chosen by client/demo-gate.ts see them (`demo:`), and anyone can close them.
     demo_bar is a slim row under the header; from 3xl (1760px) demo_rails stand
     in the gutters instead. `?from=` lets the game count who came from here, and
@@ -74,7 +74,7 @@ href="https://pawaxtreme.appforgelabs.com/games/wizardsurvivors/?from=vsevochart
 {%- endcomponent demo_attrs %}
 
 {% component demo_close(cls: string = "") -%}
-<button type="button" data-demo-close data-umami-event="demo-close" aria-label="Hide Wizard Survivors" title="Hide" class="flex items-center justify-center cursor-pointer text-white/50 transition-colors hover:text-white {{ cls }}">{{ <icon name="x" cls="size-4" /> }}</button>
+<button type="button" data-demo-close data-umami-event="demo-close" aria-label="Hide Magi Survivors" title="Hide" class="flex items-center justify-center cursor-pointer text-white/50 transition-colors hover:text-white {{ cls }}">{{ <icon name="x" cls="size-4" /> }}</button>
 {%- endcomponent demo_close %}
 
 {% component demo_bar() -%}
@@ -82,7 +82,7 @@ href="https://pawaxtreme.appforgelabs.com/games/wizardsurvivors/?from=vsevochart
   <a {{ <demo_attrs placement="bar" /> }} class="group container mx-auto flex min-w-0 flex-1 items-center gap-3 px-2 py-1.5 sm:px-4">
     <img src="/promo/ignis-small.webp" alt="" width="112" height="112" decoding="async" class="size-11 shrink-0 rounded-md ring-1 ring-[#e8b04a]/50">
     <span class="min-w-0 flex-1 leading-tight">
-      <span class="block text-sm font-bold text-[#f2c766]">Wizard Survivors</span>
+      <span class="block text-sm font-bold text-[#f2c766]">Magi Survivors</span>
       <span class="block text-xs text-white/75">Free in your browser<span class="hidden sm:inline">, no download</span>. From the maker of this chart</span>
     </span>
     <span class="shrink-0 rounded-md bg-linear-to-b from-[#f7d57a] to-[#d4952a] px-3 py-2 text-xs font-bold uppercase tracking-wide text-stone-950 transition group-hover:from-[#ffe49a] group-hover:to-[#e5a73a]">Play</span>
@@ -112,7 +112,7 @@ href="https://pawaxtreme.appforgelabs.com/games/wizardsurvivors/?from=vsevochart
 
 {% component demo_rails() -%}
 {% <demo_rail side="left" placement="rail-left" img="/promo/ignis.webp" alt="Ignis, a wizard of fire"> %}
-<img src="/promo/title.webp" alt="Wizard Survivors" width="297" height="134" loading="lazy" decoding="async" class="mx-auto h-auto w-56">
+<img src="/promo/title.webp" alt="Magi Survivors" width="297" height="131" loading="lazy" decoding="async" class="mx-auto h-auto w-56">
 <span class="text-center text-sm leading-snug text-white/70">Our own game, from the maker of this chart</span>
 {% </demo_rail> %}
 {% <demo_rail side="right" placement="rail-right" img="/promo/dragon.webp" alt="A fire dragon and waves of ice against a horde, in the game"> %}
