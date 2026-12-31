@@ -11,7 +11,13 @@
 
 @plugin 'tailwindcss-animate';
 
+/* Visitors who see the links to our own game (client/demo-gate.ts). */
+@custom-variant demo (&:where(html.demo, html.demo *));
+
 @theme {
+  /* Wide enough for the demo rails beside the chart. */
+  --breakpoint-3xl: 110rem;
+
   --font-sans: Roboto, "Roboto Fallback", ui-sans-serif, system-ui, sans-serif;
 
   --color-primary-50: #fff0f0;

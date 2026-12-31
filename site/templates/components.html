@@ -63,3 +63,60 @@
 {% component sort_header(label: string, col: string, cls: string = "", align: string = "right", active: bool = false, mobile: bool = true) -%}
 <button type="button" data-sort="{{ col }}" aria-sort="{{ 'descending' if active else 'none' }}" class="items-center gap-0.5 uppercase tracking-wider cursor-pointer transition-colors hover:text-white/70 focus-visible:outline-none focus-visible:text-white/80 {{ 'flex' if mobile else 'hidden sm:flex' }} {{ 'justify-end' if align == 'right' else 'justify-start' }} {{ 'text-primary-300/80' if active else 'text-white/30' }} {{ cls }}"><span class="truncate">{{ label }}</span><span aria-hidden="true" data-arrow>{{ '▼' if active else '' }}</span></button>
 {%- endcomponent sort_header %}
+
+{#- Links to our own game, Wizard Survivors, on the chart pages. Only visitors
+    chosen by client/demo-gate.ts see them (`demo:`), and anyone can close them.
+    demo_bar is a slim row under the header; from 3xl (1760px) demo_rails stand
+    in the gutters instead. `?from=` lets the game count who came from here, and
+    Umami counts the clicks by placement. -#}
+{% component demo_attrs(placement: string) -%}
+href="https://pawaxtreme.appforgelabs.com/games/wizardsurvivors/?from=vsevochart" target="_blank" rel="noopener" data-umami-event="demo-click" data-umami-event-placement="{{ placement }}"
+{%- endcomponent demo_attrs %}
+
+{% component demo_close(cls: string = "") -%}
+<button type="button" data-demo-close data-umami-event="demo-close" aria-label="Hide Wizard Survivors" title="Hide" class="flex items-center justify-center cursor-pointer text-white/50 transition-colors hover:text-white {{ cls }}">{{ <icon name="x" cls="size-4" /> }}</button>
+{%- endcomponent demo_close %}
+
+{% component demo_bar() -%}
+<aside aria-label="Our game" class="hidden demo:flex demo:3xl:hidden border-b border-[#e8b04a]/30 bg-stone-950">
+  <a {{ <demo_attrs placement="bar" /> }} class="group container mx-auto flex min-w-0 flex-1 items-center gap-3 px-2 py-1.5 sm:px-4">
+    <img src="/promo/ignis-small.webp" alt="" width="112" height="112" decoding="async" class="size-11 shrink-0 rounded-md ring-1 ring-[#e8b04a]/50">
+    <span class="min-w-0 flex-1 leading-tight">
+      <span class="block text-sm font-bold text-[#f2c766]">Wizard Survivors</span>
+      <span class="block text-xs text-white/75">Free in your browser<span class="hidden sm:inline">, no download</span>. From the maker of this chart</span>
+    </span>
+    <span class="shrink-0 rounded-md bg-linear-to-b from-[#f7d57a] to-[#d4952a] px-3 py-2 text-xs font-bold uppercase tracking-wide text-stone-950 transition group-hover:from-[#ffe49a] group-hover:to-[#e5a73a]">Play</span>
+  </a>
+  {{ <demo_close cls="w-9 shrink-0" /> }}
+</aside>
+{%- endcomponent demo_bar %}
+
+{#- One rail: 320px wide, as tall as the viewport allows (capped), the art taking
+    whatever height the text leaves. Lower on the Warhammer pages (data-theme),
+    clear of their second row of links. The pictures are lazy, so a narrower
+    screen never downloads them. -#}
+{% component demo_rail(side: string, placement: string, img: string, alt: string) -%}
+<aside aria-label="Our game" class="hidden demo:3xl:flex fixed top-28 [[data-theme]_&]:top-34 z-10 w-80 h-[min(46rem,calc(100dvh-13rem))] [[data-theme]_&]:h-[min(46rem,calc(100dvh-14.5rem))] flex-col overflow-hidden rounded-xl border border-[#e8b04a]/40 bg-stone-950 shadow-2xl shadow-black/60" style="{{ side }}:max(1rem,calc(50vw - 48rem - 21rem))">
+  <a {{ <demo_attrs placement={placement} /> }} class="group flex min-h-0 flex-1 flex-col">
+    <span class="relative block min-h-0 flex-1 overflow-hidden">
+      <img src="{{ img }}" alt="{{ alt }}" loading="lazy" decoding="async" class="absolute inset-0 size-full object-cover">
+    </span>
+    <span class="flex flex-col gap-3 p-5">
+      {{ body }}
+      <span class="rounded-md bg-linear-to-b from-[#f7d57a] to-[#d4952a] px-4 py-3 text-center text-sm font-bold uppercase tracking-wide text-stone-950 transition group-hover:from-[#ffe49a] group-hover:to-[#e5a73a]">Play free</span>
+    </span>
+  </a>
+  {{ <demo_close cls="absolute right-2 top-2 size-8 rounded-full bg-black/60" /> }}
+</aside>
+{%- endcomponent demo_rail %}
+
+{% component demo_rails() -%}
+{% <demo_rail side="left" placement="rail-left" img="/promo/ignis.webp" alt="Ignis, a wizard of fire"> %}
+<img src="/promo/title.webp" alt="Wizard Survivors" width="297" height="134" loading="lazy" decoding="async" class="mx-auto h-auto w-56">
+<span class="text-center text-sm leading-snug text-white/70">Our own game, from the maker of this chart</span>
+{% </demo_rail> %}
+{% <demo_rail side="right" placement="rail-right" img="/promo/dragon.webp" alt="A fire dragon and waves of ice against a horde, in the game"> %}
+<span class="text-base font-semibold leading-snug text-white">Fire dragons, ice waves, falling stars. <span class="text-[#f2c766]">Mix them all.</span></span>
+<span class="text-sm leading-snug text-white/70">In your browser, no download. PC and phone</span>
+{% </demo_rail> %}
+{%- endcomponent demo_rails %}
