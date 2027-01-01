@@ -14,6 +14,17 @@
 /* Visitors who see the links to our own game (client/demo-gate.ts). */
 @custom-variant demo (&:where(html.demo, html.demo *));
 
+/* The posters of the demo links: only the one that `?art=` names. */
+[data-poster] {
+  display: none;
+}
+[data-art='eclipse'] [data-poster='eclipse'],
+[data-art='slashes'] [data-poster='slashes'],
+[data-art='raven'] [data-poster='raven'],
+[data-art='upright'] [data-poster='upright'] {
+  display: block;
+}
+
 @theme {
   /* Wide enough for the demo rails beside the chart. */
   --breakpoint-3xl: 110rem;

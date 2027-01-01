@@ -3,7 +3,8 @@
  * Decides whether this visitor sees the links to our game (Magi Survivors):
  * SHARE of all browsers do, and each keeps its answer. The class `demo` on <html>
  * shows them (site/templates/components.html). Whoever closes them never sees
- * them again. `?demo=1` in the address shows them anyway, to look at them.
+ * them again. `?demo=1` in the address shows them anyway, to look at them, and
+ * `?art=eclipse|slashes|raven|upright` shows them with that poster.
  */
 
 /** Raise it when the game has shown that it keeps the players who come. */
@@ -19,7 +20,10 @@ try {
 } catch {
   // No storage access: closing could not be remembered, so nothing is shown.
 }
-if (new URLSearchParams(location.search).get("demo") === "1") root.classList.add("demo");
+const asked = new URLSearchParams(location.search);
+const art = asked.get("art");
+if (art) root.dataset.art = art;
+if (art || asked.get("demo") === "1") root.classList.add("demo");
 
 document.addEventListener("click", ({ target }) => {
   if (!(target instanceof Element) || !target.closest("[data-demo-close]")) return;
