@@ -7,9 +7,11 @@
  *
  * Which poster they come with is tested, on phones and on larger screens apart
  * (TESTS), since the best one for a phone may be another than for a desktop. A
- * browser keeps its poster. Umami counts `demo-view` and `demo-click` with the
- * poster (`art`) and where it stood (`place`: phone, bar or rail), and `?from=` tells
- * the game both, so that `./dev players` there shows how long each one's players stay.
+ * browser keeps its poster. Umami counts who saw, clicked and closed it, with the poster
+ * and where it stood (phone, bar or rail) in the name of the event, such as
+ * `demo-click-fight-phone`: its public page tells names, but no details. `?from=` tells the
+ * game the same. `./dev players` there puts both together, under "Banner test"
+ * (`src/modules/players/banner.ts` reads these names).
  *
  * To look at them, without being counted: `?demo=1`, or `?art=slashes|upright|fight` for one
  * poster (`fight`, a screenshot, only on phones).
@@ -58,11 +60,17 @@ function choose() {
   root.dataset.art = art;
   for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-demo-link]")) {
     link.href = `${link.href.split("?")[0]}?from=vsevochart-${encodeURIComponent(art)}-${place}`;
-    link.dataset.umamiEventArt = art;
-    link.dataset.umamiEventPlace = place;
-    if (looking) delete link.dataset.umamiEvent;
+    count(link, "demo-click");
   }
-  return { art, place };
+  for (const close of document.querySelectorAll<HTMLElement>("[data-demo-close]")) {
+    count(close, "demo-close");
+  }
+  return `${art}-${place}`;
+
+  function count(element: HTMLElement, what: string) {
+    if (looking) delete element.dataset.umamiEvent;
+    else element.dataset.umamiEvent = `${what}-${art}-${place}`;
+  }
 }
 choose();
 larger.addEventListener("change", choose);
@@ -70,8 +78,8 @@ rails.addEventListener("change", choose);
 
 document.addEventListener("DOMContentLoaded", () => {
   const chosen = choose();
-  const { umami } = window as { umami?: { track(event: string, data: object): void } };
-  if (shown && !looking) umami?.track("demo-view", chosen);
+  const { umami } = window as { umami?: { track(event: string): void } };
+  if (shown && !looking) umami?.track(`demo-view-${chosen}`);
 });
 
 document.addEventListener("click", ({ target }) => {
