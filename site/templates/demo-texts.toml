@@ -9,12 +9,12 @@ button = "Play free demo"               # on a phone about 16 letters
 
 # The left panel, on very wide screens (1760 pixels and more), under the three magi.
 [left]
-line = "A new game from the maker of this chart"
-button = "Play the demo"
+line = "A game from the maker of this chart"
+button = "Play free demo"
 
 # The right panel, on very wide screens, under the fight.
 [right]
 title = "Set half the horde on fire."    # white
-title_gold = "Drown the rest."           # gold, right behind it
+title_gold = "Drown the other half."           # gold, right behind it
 line = "Free demo in your browser. PC and phone"
-button = "Play the demo"
+button = "Play free demo"
