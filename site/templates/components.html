@@ -66,7 +66,7 @@
 
 {#- Links to our own game, Magi Survivors, on the chart pages. Only visitors
     chosen by client/demo-gate.ts see them (`demo:`), and anyone can close them.
-    demo_bar is a slim row under the header, demo_phone a taller one on phones; from 3xl (1760px) demo_rails stand
+    demo_bar is a row under the header; from 3xl (1760px) demo_rails stand
     in the gutters instead. `?from=` lets the game count who came from here, and
     Umami counts the clicks by placement. -#}
 {% component demo_attrs(placement: string) -%}
@@ -77,40 +77,34 @@ href="https://magisurvivors.vsevochart.com/?from=vsevochart" target="_blank" rel
 <button type="button" data-demo-close data-umami-event="demo-close" aria-label="Hide Magi Survivors" title="Hide" class="flex items-center justify-center cursor-pointer text-white/50 transition-colors hover:text-white {{ cls }}">{{ <icon name="x" cls="size-4" /> }}</button>
 {%- endcomponent demo_close %}
 
-{#- The poster of a demo link, the one that data-art on <html> names. The others
-    are hidden and lazy, so they are not downloaded. -#}
-{% component demo_art(alt: string, end: string, cls: string) -%}
-{%- for art in ["slashes", "upright", "eclipse", "raven"] %}
-<img src="/promo/{{ art }}{{ end }}.webp" alt="{{ alt }}" loading="lazy" decoding="async" data-poster="{{ art }}" class="{{ cls }}">
+{#- The poster of a demo link, the one that data-art on <html> names. The other
+    is hidden and lazy, so it is not downloaded. -#}
+{% component demo_art(alt: string, cls: string, flat: bool = false) -%}
+{%- for art in ["slashes", "upright"] %}
+<picture data-poster="{{ art }}">
+  {%- if flat %}
+  <source media="(min-width: 64rem)" srcset="/promo/{{ art }}-strip.webp">
+  <img src="/promo/{{ art }}-tall.webp" alt="{{ alt }}" loading="lazy" decoding="async" class="{{ cls }}">
+  {%- else %}
+  <img src="/promo/{{ art }}.webp" alt="{{ alt }}" loading="lazy" decoding="async" class="{{ cls }}">
+  {%- endif %}
+</picture>
 {%- endfor %}
 {%- endcomponent demo_art %}
 
-{#- The bar on phones: taller, with room for the poster. -#}
-{% component demo_phone() -%}
-<aside aria-label="Our game" class="relative hidden demo:flex demo:sm:hidden h-32 overflow-hidden border-b border-[#e8b04a]/30 bg-stone-950">
-  <a {{ <demo_attrs placement="phone" /> }} class="group flex min-w-0 flex-1">
-    <span class="flex w-[42%] shrink-0 flex-col items-center justify-center gap-1.5 px-2 text-center">
-      <img src="/promo/title.webp" alt="Magi Survivors" width="297" height="131" decoding="async" class="h-auto w-28">
-      <span class="text-[11px] leading-tight text-white/75">From the maker of this chart</span>
-      <span class="w-full rounded-md bg-linear-to-b from-[#f7d57a] to-[#d4952a] px-2 py-1.5 text-xs font-bold uppercase tracking-wide text-stone-950">Play free demo</span>
+{% component demo_bar() -%}
+<aside aria-label="Our game" class="relative hidden demo:flex demo:3xl:hidden h-32 sm:h-28 overflow-hidden border-b border-[#e8b04a]/30 bg-stone-950">
+  <a {{ <demo_attrs placement="bar" /> }} class="group flex min-w-0 flex-1">
+    <span class="flex w-[42%] shrink-0 flex-col items-center justify-center gap-1.5 px-2 text-center sm:w-auto sm:flex-1 sm:flex-row sm:gap-4 sm:px-3 lg:gap-8">
+      <img src="/promo/title.webp" alt="Magi Survivors" width="297" height="131" decoding="async" class="h-auto w-28 sm:w-36 lg:w-44">
+      <span class="flex w-full flex-col gap-1.5 sm:w-auto sm:gap-2">
+        <span class="text-[11px] leading-tight text-white/75 sm:whitespace-nowrap sm:text-sm">From the maker of this chart</span>
+        <span class="w-full rounded-md bg-linear-to-b from-[#f7d57a] to-[#d4952a] px-2 py-1.5 text-center text-xs font-bold uppercase tracking-wide text-stone-950 transition group-hover:from-[#ffe49a] group-hover:to-[#e5a73a] sm:px-5 sm:py-2 sm:text-sm">Play free demo</span>
+      </span>
     </span>
-    <span class="relative min-w-0 flex-1">{{ <demo_art end="-tall" alt="" cls="absolute inset-0 size-full object-cover" /> }}</span>
+    <span class="relative min-w-0 flex-1 sm:w-[42%] sm:flex-none lg:w-[54%]">{{ <demo_art alt="" flat={true} cls="absolute inset-0 size-full object-cover sm:max-lg:object-[50%_32%]" /> }}</span>
   </a>
   {{ <demo_close cls="absolute right-0 top-0 size-9 !items-start !justify-end p-1 [&>svg]:size-5 [&>svg]:rounded-full [&>svg]:bg-black/60 [&>svg]:p-0.5" /> }}
-</aside>
-{%- endcomponent demo_phone %}
-
-{% component demo_bar() -%}
-<aside aria-label="Our game" class="hidden demo:sm:flex demo:3xl:hidden border-b border-[#e8b04a]/30 bg-stone-950">
-  <a {{ <demo_attrs placement="bar" /> }} class="group container mx-auto flex min-w-0 flex-1 items-center gap-3 px-2 py-1.5 sm:px-4">
-    {{ <demo_art end="-small" alt="" cls="size-11 shrink-0 rounded-md ring-1 ring-[#e8b04a]/50" /> }}
-    <span class="min-w-0 flex-1 leading-tight">
-      <span class="block text-sm font-bold text-[#f2c766]">Magi Survivors</span>
-      <span class="block text-xs text-white/75">Free demo in your browser<span class="hidden sm:inline">, no download</span>. From the maker of this chart</span>
-    </span>
-    <span class="shrink-0 rounded-md bg-linear-to-b from-[#f7d57a] to-[#d4952a] px-3 py-2 text-xs font-bold uppercase tracking-wide text-stone-950 transition group-hover:from-[#ffe49a] group-hover:to-[#e5a73a]">Play</span>
-  </a>
-  {{ <demo_close cls="w-9 shrink-0" /> }}
 </aside>
 {%- endcomponent demo_bar %}
 
@@ -123,7 +117,7 @@ href="https://magisurvivors.vsevochart.com/?from=vsevochart" target="_blank" rel
   <a {{ <demo_attrs placement={placement} /> }} class="group flex min-h-0 flex-1 flex-col">
     <span class="relative block min-h-0 flex-1 overflow-hidden">
       {% if posters -%}
-      {{ <demo_art end="" alt={alt} cls="absolute inset-0 size-full object-cover" /> }}
+      {{ <demo_art alt={alt} cls="absolute inset-0 size-full object-cover" /> }}
       {%- else -%}
       <img src="/promo/{{ img }}.webp" alt="{{ alt }}" loading="lazy" decoding="async" class="absolute inset-0 size-full object-cover">
       {%- endif %}

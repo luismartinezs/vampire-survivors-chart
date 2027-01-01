@@ -11,7 +11,7 @@
  * one's players stay. Both are told where it stood too (`phone`, `bar`, `rail`), since
  * the best poster for a phone may be another than for a large screen.
  *
- * To look at them, without being counted: `?demo=1`, `?art=slashes|upright|eclipse|raven`
+ * To look at them, without being counted: `?demo=1`, `?art=slashes|upright`
  * for one poster.
  */
 
@@ -47,6 +47,7 @@ document.addEventListener("DOMContentLoaded", () => {
   for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-demo-link]")) {
     link.href = `${link.href.split("?")[0]}?from=vsevochart-${encodeURIComponent(art)}-${place}`;
     link.dataset.umamiEventArt = art;
+    link.dataset.umamiEventPlace = place;
     if (looking) delete link.dataset.umamiEvent;
   }
   const { umami } = window as { umami?: { track(event: string, data: object): void } };

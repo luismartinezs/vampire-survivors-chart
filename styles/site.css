@@ -18,9 +18,7 @@
 [data-poster] {
   display: none;
 }
-[data-art='eclipse'] [data-poster='eclipse'],
 [data-art='slashes'] [data-poster='slashes'],
-[data-art='raven'] [data-poster='raven'],
 [data-art='upright'] [data-poster='upright'] {
   display: block;
 }
