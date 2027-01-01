@@ -1,0 +1,20 @@
+# The words of the banner for Magi Survivors. Save this file and reload the page to see them.
+# Keep the quotes. A " inside a text is written \".
+# The name of the game is a picture (the logo), so it is not here.
+
+# The bar at the top: phones, tablets and laptops.
+[bar]
+line = "From the maker of this chart"   # on a phone about 28 letters fit on one line
+button = "Play free demo"               # on a phone about 16 letters
+
+# The left panel, on very wide screens (1760 pixels and more), under the three magi.
+[left]
+line = "A game from the maker of this chart"
+button = "Play free demo"
+
+# The right panel, on very wide screens, under the fight.
+[right]
+title = "Set half the horde on fire."    # white
+title_gold = "Drown the other half."           # gold, right behind it
+line = "Free demo in your browser. PC and phone"
+button = "Play free demo"

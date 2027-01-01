@@ -160,15 +160,18 @@ async function buildData(trackUrl: string) {
 }
 
 async function buildScripts(trackUrl: string) {
-  const gate = await esbuild.build({
-    entryPoints: [path.join(ROOT, "client/restore-gate.ts")],
-    bundle: true,
-    write: false,
-    minify: true,
-    format: "iife",
-    target: "es2020",
-  });
-  writeFileSync(path.join(DATA_DIR, "restore-gate.js"), gate.outputFiles[0].text.trim());
+  // Inlined into <head> by chart.html.
+  for (const name of ["restore-gate", "demo-gate"]) {
+    const gate = await esbuild.build({
+      entryPoints: [path.join(ROOT, `client/${name}.ts`)],
+      bundle: true,
+      write: false,
+      minify: true,
+      format: "iife",
+      target: "es2020",
+    });
+    writeFileSync(path.join(DATA_DIR, `${name}.js`), gate.outputFiles[0].text.trim());
+  }
 
   const result = await esbuild.build({
     entryPoints: {
@@ -247,6 +250,8 @@ function referencedFiles(text: string): string[] {
   ].map((m) => m[1].split(/[?#]/)[0]);
   return refs.filter((ref) => {
     const file = path.join(OUT_DIR, ref);
+    // Most visitors never see the pictures of our game (client/demo-gate.ts), and it needs a network.
+    if (ref.startsWith("/promo/")) return false;
     return file.startsWith(OUT_DIR) && existsSync(file) && statSync(file).isFile();
   });
 }

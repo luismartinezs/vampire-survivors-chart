@@ -1,11 +1,13 @@
 /**
  * Local development: builds once (--dev), serves dist/ on :4173, and rebuilds
- * whenever a source file changes. Reload the browser to see changes.
+ * whenever a source file changes. Open pages reload by themselves, or show the
+ * error when a build fails.
  */
 
-import { spawn, spawnSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { watch } from "node:fs";
 import path from "node:path";
+import { announce } from "./preview";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const TSX = path.join(ROOT, "node_modules/.bin/tsx");
@@ -23,13 +25,21 @@ const WATCHED = [
 const GENERATED = [
   path.join("site", "static", "assets"),
   path.join("site", "static", "stats-snapshot.json"),
+  path.join("site", "static", "llms.txt"),
 ];
 
-const build = () =>
-  spawnSync(TSX, ["scripts/build.ts", "--dev"], { cwd: ROOT, stdio: "inherit" }).status === 0;
+/** Blocks the server while it builds, so no page is served half built. */
+function build() {
+  const run = spawnSync(TSX, ["scripts/build.ts", "--dev"], {
+    cwd: ROOT,
+    encoding: "utf8",
+    stdio: ["inherit", "inherit", "pipe"],
+  });
+  process.stderr.write(run.stderr);
+  announce(run.status === 0 ? "" : run.stderr.trim().slice(0, 2000) || "See the terminal.");
+}
 
 build();
-spawn(TSX, ["scripts/preview.ts", "4173"], { cwd: ROOT, stdio: "inherit" });
 
 let timer: NodeJS.Timeout | undefined;
 let pending = false;

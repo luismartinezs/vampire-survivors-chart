@@ -10,12 +10,15 @@
 {#- Returning visitors with saved filters: keep the chart hidden until the
     script restores them, rather than flashing the default chart first. -#}
 <script data-store="{{ chart.storageKey }}" data-dlcs="{{ chart.dlcs | length }}">{{ load_data(path="data/restore-gate.js", format="plain") | safe }}</script>
+<script>{{ load_data(path="data/demo-gate.js", format="plain") | safe }}</script>
 <script type="module" src="/assets/{{ site_build.js.chart }}"></script>
 {% endblock head_scripts %}
 
 {% block content %}
 {%- set chart = load_data(path="data/chart-" ~ extra.chart ~ ".json") -%}
-<div id="chart" class="max-w-(--breakpoint-2xl) mx-auto py-4 2xl:px-0 px-1 sm:px-2 md:px-4">
+{{ <demo_bar /> }}
+{#- From 3xl (1760px) the demo rails sit in the gutters: narrow the chart to leave them room. -#}
+<div id="chart" class="max-w-(--breakpoint-2xl) demo:3xl:max-w-[min(96rem,calc(100vw-44rem))] mx-auto py-4 2xl:px-0 px-1 sm:px-2 md:px-4">
   {#- Controls: DLCs, group filter rows, sort and stage. From sm up a labeled
       grid, aligned left; on phones the rows stack centered without labels.
       Each row is a display:contents wrapper (label + controls), so Settings
@@ -249,6 +252,7 @@
 
 {% block body_end %}
 {%- set chart = load_data(path="data/chart-" ~ extra.chart ~ ".json") -%}
+{{ <demo_rails /> }}
 {#- Fixed bottom-right controls -#}
 <div class="fixed bottom-4 right-4 z-50 flex items-end gap-2">
   <button type="button" data-action="reset-all" class="flex items-center justify-center rounded-full border border-primary-400/80 bg-primary-800/20 p-3 text-primary-400/80 backdrop-blur-xs transition-colors duration-200 hover:border-primary-400 hover:text-primary-400 cursor-pointer" aria-label="Reset all filters and sorting to default" title="Reset all filters and sorting">

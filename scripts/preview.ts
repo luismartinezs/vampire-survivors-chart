@@ -5,7 +5,7 @@
  */
 
 import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
-import { createServer } from "node:http";
+import { createServer, type ServerResponse } from "node:http";
 import path from "node:path";
 import { brotliCompressSync, gzipSync } from "node:zlib";
 
@@ -61,10 +61,50 @@ const COMPRESSIBLE = new Set([
   ".xml",
 ]);
 
+/**
+ * Hot reload, only for `pnpm dev`: pages get a small script that reloads them after a
+ * build, or shows why the build failed. The state is sent on connecting too, so a page
+ * that missed a build (or a restart) catches up.
+ */
+const open = new Set<ServerResponse>();
+let live: { build: number; error: string } | null = null;
+export function announce(error = "") {
+  live = { build: error && live ? live.build : Date.now(), error };
+  for (const page of open) page.write(`data: ${JSON.stringify(live)}\n\n`);
+}
+const liveScript = (build: number) => `<script>
+new EventSource("/__live").onmessage = (event) => {
+  const { build, error } = JSON.parse(event.data);
+  document.getElementById("build-error")?.remove();
+  if (error) {
+    const box = document.createElement("pre");
+    box.id = "build-error";
+    box.textContent = "The build failed, this is the page of before.\\n\\n" + error;
+    box.style.cssText = "position:fixed;inset:auto 0 0 0;z-index:9999;margin:0;padding:1rem;max-height:50vh;overflow:auto;white-space:pre-wrap;background:#7f1d1d;color:#fff;font:13px monospace";
+    document.body.append(box);
+  } else if (build !== ${build}) location.reload();
+};
+</script>`;
+
 createServer((req, res) => {
   const url = new URL(req.url ?? "/", "http://localhost");
+  if (live && url.pathname === "/__live") {
+    res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-store" });
+    res.write(`data: ${JSON.stringify(live)}\n\n`);
+    open.add(res);
+    req.on("close", () => open.delete(res));
+    return;
+  }
   const file = resolve(url.pathname);
   const target = file ?? path.join(DIST, "404.html");
+  if (live && target.endsWith(".html") && existsSync(target)) {
+    res.writeHead(file ? 200 : 404, {
+      "content-type": TYPES[".html"],
+      "cache-control": "no-store",
+    });
+    res.end(readFileSync(target, "utf8") + liveScript(live.build));
+    return;
+  }
   // Compress like the CDN would, so local performance numbers are comparable.
   const compress =
     COMPRESSIBLE.has(path.extname(target)) &&
