@@ -8,10 +8,11 @@
  * They come with one of two posters (TEST), and a browser keeps its poster. Umami
  * counts `demo-view` and `demo-click` with the poster, and `?from=` tells the game
  * which poster brought a player, so that `./dev players` there shows how long each
- * one's players stay.
+ * one's players stay. Both are told where it stood too (`phone`, `bar`, `rail`), since
+ * the best poster for a phone may be another than for a large screen.
  *
  * To look at them, without being counted: `?demo=1`, `?art=slashes|upright|eclipse|raven`
- * for one poster, and `&bar=tall` for the taller bar on phones.
+ * for one poster.
  */
 
 /** Raise it when the game has shown that it keeps the players who come. */
@@ -37,17 +38,19 @@ try {
 // From digits far behind the point, so that SHARE and the poster have nothing to do with each other.
 const art = asked.get("art") ?? TEST[Math.floor(number * 1e6) % TEST.length];
 root.dataset.art = art;
-if (asked.get("bar") === "tall") root.dataset.bar = "tall";
 if (shown || looking) root.classList.add("demo");
 
 document.addEventListener("DOMContentLoaded", () => {
+  // The same widths as `sm:` and `3xl:` in components.html.
+  const wide = (width: string) => matchMedia(`(min-width: ${width})`).matches;
+  const place = wide("110rem") ? "rail" : wide("40rem") ? "bar" : "phone";
   for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-demo-link]")) {
-    link.href = `${link.href.split("?")[0]}?from=vsevochart-${encodeURIComponent(art)}`;
+    link.href = `${link.href.split("?")[0]}?from=vsevochart-${encodeURIComponent(art)}-${place}`;
     link.dataset.umamiEventArt = art;
     if (looking) delete link.dataset.umamiEvent;
   }
   const { umami } = window as { umami?: { track(event: string, data: object): void } };
-  if (shown && !looking) umami?.track("demo-view", { art });
+  if (shown && !looking) umami?.track("demo-view", { art, place });
 });
 
 document.addEventListener("click", ({ target }) => {

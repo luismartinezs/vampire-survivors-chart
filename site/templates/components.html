@@ -66,7 +66,7 @@
 
 {#- Links to our own game, Magi Survivors, on the chart pages. Only visitors
     chosen by client/demo-gate.ts see them (`demo:`), and anyone can close them.
-    demo_bar is a slim row under the header; from 3xl (1760px) demo_rails stand
+    demo_bar is a slim row under the header, demo_phone a taller one on phones; from 3xl (1760px) demo_rails stand
     in the gutters instead. `?from=` lets the game count who came from here, and
     Umami counts the clicks by placement. -#}
 {% component demo_attrs(placement: string) -%}
@@ -85,10 +85,10 @@ href="https://magisurvivors.vsevochart.com/?from=vsevochart" target="_blank" rel
 {%- endfor %}
 {%- endcomponent demo_art %}
 
-{#- A taller bar for phones with room for the poster, on trial: `?bar=tall`. -#}
-{% component demo_tall() -%}
-<aside aria-label="Our game" class="relative hidden [[data-bar]_&]:demo:flex sm:!hidden h-32 overflow-hidden border-b border-[#e8b04a]/30 bg-stone-950">
-  <a {{ <demo_attrs placement="tall" /> }} class="group flex min-w-0 flex-1">
+{#- The bar on phones: taller, with room for the poster. -#}
+{% component demo_phone() -%}
+<aside aria-label="Our game" class="relative hidden demo:flex demo:sm:hidden h-32 overflow-hidden border-b border-[#e8b04a]/30 bg-stone-950">
+  <a {{ <demo_attrs placement="phone" /> }} class="group flex min-w-0 flex-1">
     <span class="flex w-[42%] shrink-0 flex-col items-center justify-center gap-1.5 px-2 text-center">
       <img src="/promo/title.webp" alt="Magi Survivors" width="297" height="131" decoding="async" class="h-auto w-28">
       <span class="text-[11px] leading-tight text-white/75">From the maker of this chart</span>
@@ -98,10 +98,10 @@ href="https://magisurvivors.vsevochart.com/?from=vsevochart" target="_blank" rel
   </a>
   {{ <demo_close cls="absolute right-0 top-0 size-9 !items-start !justify-end p-1 [&>svg]:size-5 [&>svg]:rounded-full [&>svg]:bg-black/60 [&>svg]:p-0.5" /> }}
 </aside>
-{%- endcomponent demo_tall %}
+{%- endcomponent demo_phone %}
 
 {% component demo_bar() -%}
-<aside aria-label="Our game" class="hidden demo:flex demo:3xl:hidden max-sm:[[data-bar]_&]:!hidden border-b border-[#e8b04a]/30 bg-stone-950">
+<aside aria-label="Our game" class="hidden demo:sm:flex demo:3xl:hidden border-b border-[#e8b04a]/30 bg-stone-950">
   <a {{ <demo_attrs placement="bar" /> }} class="group container mx-auto flex min-w-0 flex-1 items-center gap-3 px-2 py-1.5 sm:px-4">
     {{ <demo_art end="-small" alt="" cls="size-11 shrink-0 rounded-md ring-1 ring-[#e8b04a]/50" /> }}
     <span class="min-w-0 flex-1 leading-tight">
