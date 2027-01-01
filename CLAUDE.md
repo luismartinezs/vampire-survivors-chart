@@ -80,7 +80,7 @@ Generated files (`site/data/`, `site/static/assets/`, `dist/`, `.tools/`) are gi
 - `site/templates/partials/header.html`: per-page logo and title, site links (list on `lg`, a full-viewport `popover` menu below it, no JS)
 - Page themes: front matter `extra.theme` sets `data-theme` on `<html>`, and `styles/site.css` repaints the `primary` palette for it (w40k: navy/gold/silver, aos: oxblood/gold/teal). Card colors come from the `w40k`/`aos` palettes in `lib/dlc.ts`
 - `client/chart.ts`: restores saved filters and keeps the DOM in sync (class swaps, `hidden`, card order)
-- `client/demo-gate.ts`: inlined in `<head>`; decides which share of visitors sees the links to our game Magi Survivors (`demo_*` in `components.html`, pictures in `site/static/promo/`); `?demo=1` always shows them. Tests posters against each other, on phones and on larger screens apart (`TESTS`): each browser keeps its own, and Umami and the game count by poster and place
+- `client/demo-gate.ts`: inlined in `<head>`; decides which share of visitors sees the links to our game Magi Survivors (`demo_*` in `components.html`, pictures in `site/static/promo/`, words in `site/templates/demo-texts.toml`); `?demo=1` always shows them. Tests posters against each other, on phones and on larger screens apart (`TESTS`): each browser keeps its own, and Umami and the game count by poster and place
 - `client/restore-gate.ts`: inlined in `<head>`; hides the chart until saved filters are applied, so returning visitors don't see the default chart flash
 - `client/tooltip.ts`: one shared tooltip for every trigger
 - `client/stats.ts`: table sorting, scroll analytics

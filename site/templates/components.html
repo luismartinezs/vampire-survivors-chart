@@ -68,7 +68,7 @@
     chosen by client/demo-gate.ts see them (`demo:`), and anyone can close them.
     demo_bar is a row under the header; from 3xl (1760px) demo_rails stand
     in the gutters instead. `?from=` lets the game count who came from here, and
-    Umami counts the clicks by placement. -#}
+    Umami counts the clicks by placement. The words are in site/templates/demo-texts.toml. -#}
 {% component demo_attrs(placement: string) -%}
 href="https://magisurvivors.vsevochart.com/?from=vsevochart" target="_blank" rel="noopener" data-demo-link data-umami-event="demo-click" data-umami-event-placement="{{ placement }}"
 {%- endcomponent demo_attrs %}
@@ -99,13 +99,14 @@ href="https://magisurvivors.vsevochart.com/?from=vsevochart" target="_blank" rel
 {%- endcomponent demo_art %}
 
 {% component demo_bar() -%}
+{%- set texts = load_data(path="templates/demo-texts.toml") -%}
 <aside aria-label="Our game" class="relative hidden demo:flex demo:3xl:hidden h-32 sm:h-28 overflow-hidden border-b border-[#e8b04a]/30 bg-stone-950">
   <a {{ <demo_attrs placement="bar" /> }} class="group flex min-w-0 flex-1">
     <span class="flex w-[42%] shrink-0 flex-col items-center justify-center gap-1.5 px-2 text-center sm:w-auto sm:flex-1 sm:flex-row sm:gap-4 sm:px-3 lg:gap-8">
       <img src="/promo/title.webp" alt="Magi Survivors" width="297" height="131" decoding="async" class="h-auto w-28 sm:w-36 lg:w-44">
       <span class="flex w-full flex-col gap-1.5 sm:w-auto sm:gap-2">
-        <span class="text-[11px] leading-tight text-white/75 sm:whitespace-nowrap sm:text-sm">From the maker of this chart</span>
-        <span class="w-full rounded-md bg-linear-to-b from-[#f7d57a] to-[#d4952a] px-2 py-1.5 text-center text-xs font-bold uppercase tracking-wide text-stone-950 transition group-hover:from-[#ffe49a] group-hover:to-[#e5a73a] sm:px-5 sm:py-2 sm:text-sm">Play free demo</span>
+        <span class="text-[11px] leading-tight text-white/75 sm:whitespace-nowrap sm:text-sm">{{ texts.bar.line }}</span>
+        <span class="w-full rounded-md bg-linear-to-b from-[#f7d57a] to-[#d4952a] px-2 py-1.5 text-center text-xs font-bold uppercase tracking-wide text-stone-950 transition group-hover:from-[#ffe49a] group-hover:to-[#e5a73a] sm:px-5 sm:py-2 sm:text-sm">{{ texts.bar.button }}</span>
       </span>
     </span>
     <span class="relative min-w-0 flex-1 sm:w-[42%] sm:flex-none lg:w-[54%]">{{ <demo_art alt="" flat={true} cls="absolute inset-0 size-full object-cover sm:max-lg:object-[50%_32%]" /> }}</span>
@@ -118,7 +119,7 @@ href="https://magisurvivors.vsevochart.com/?from=vsevochart" target="_blank" rel
     whatever height the text leaves. Lower on the Warhammer pages (data-theme),
     clear of their second row of links. The pictures are lazy, so a narrower
     screen never downloads them. -#}
-{% component demo_rail(side: string, placement: string, alt: string, img: string = "", posters: bool = false) -%}
+{% component demo_rail(side: string, placement: string, alt: string, button: string, img: string = "", posters: bool = false) -%}
 <aside aria-label="Our game" class="hidden demo:3xl:flex fixed top-28 [[data-theme]_&]:top-34 z-10 w-80 h-[min(46rem,calc(100dvh-13rem))] [[data-theme]_&]:h-[min(46rem,calc(100dvh-14.5rem))] flex-col overflow-hidden rounded-xl border border-[#e8b04a]/40 bg-stone-950 shadow-2xl shadow-black/60" style="{{ side }}:max(1rem,calc(50vw - 48rem - 21rem))">
   <a {{ <demo_attrs placement={placement} /> }} class="group flex min-h-0 flex-1 flex-col">
     <span class="relative block min-h-0 flex-1 overflow-hidden">
@@ -130,7 +131,7 @@ href="https://magisurvivors.vsevochart.com/?from=vsevochart" target="_blank" rel
     </span>
     <span class="flex flex-col gap-3 p-5">
       {{ body }}
-      <span class="rounded-md bg-linear-to-b from-[#f7d57a] to-[#d4952a] px-4 py-3 text-center text-sm font-bold uppercase tracking-wide text-stone-950 transition group-hover:from-[#ffe49a] group-hover:to-[#e5a73a]">Play the demo</span>
+      <span class="rounded-md bg-linear-to-b from-[#f7d57a] to-[#d4952a] px-4 py-3 text-center text-sm font-bold uppercase tracking-wide text-stone-950 transition group-hover:from-[#ffe49a] group-hover:to-[#e5a73a]">{{ button }}</span>
     </span>
   </a>
   {{ <demo_close cls="absolute right-2 top-2 size-8 rounded-full bg-black/60" /> }}
@@ -138,12 +139,13 @@ href="https://magisurvivors.vsevochart.com/?from=vsevochart" target="_blank" rel
 {%- endcomponent demo_rail %}
 
 {% component demo_rails() -%}
-{% <demo_rail side="left" placement="rail-left" posters={true} alt="Ignis, Aquanox and Lumiel, three magi of fire, water and light"> %}
+{%- set texts = load_data(path="templates/demo-texts.toml") -%}
+{% <demo_rail side="left" placement="rail-left" button={texts.left.button} posters={true} alt="Ignis, Aquanox and Lumiel, three magi of fire, water and light"> %}
 <img src="/promo/title.webp" alt="Magi Survivors" width="297" height="131" loading="lazy" decoding="async" class="mx-auto h-auto w-56">
-<span class="text-center text-sm leading-snug text-white/70">A new game from the maker of this chart</span>
+<span class="text-center text-sm leading-snug text-white/70">{{ texts.left.line }}</span>
 {% </demo_rail> %}
-{% <demo_rail side="right" placement="rail-right" img="dragon" alt="A horde half on fire and half soaked, around a wizard with a fire dragon"> %}
-<span class="text-base font-semibold leading-snug text-white">Set half the horde on fire. <span class="text-[#f2c766]">Drown the rest.</span></span>
-<span class="text-sm leading-snug text-white/70">Free demo in your browser. PC and phone</span>
+{% <demo_rail side="right" placement="rail-right" button={texts.right.button} img="dragon" alt="A horde half on fire and half soaked, around a wizard with a fire dragon"> %}
+<span class="text-base font-semibold leading-snug text-white">{{ texts.right.title }} <span class="text-[#f2c766]">{{ texts.right.title_gold }}</span></span>
+<span class="text-sm leading-snug text-white/70">{{ texts.right.line }}</span>
 {% </demo_rail> %}
 {%- endcomponent demo_rails %}
