@@ -11,8 +11,8 @@
  * poster (`art`) and where it stood (`place`: phone, bar or rail), and `?from=` tells
  * the game both, so that `./dev players` there shows how long each one's players stay.
  *
- * To look at them, without being counted: `?demo=1`, or `?art=slashes|upright` for one
- * poster on every screen.
+ * To look at them, without being counted: `?demo=1`, or `?art=slashes|upright|fight` for one
+ * poster (`fight`, a screenshot, only on phones).
  */
 
 /** Raise it when the game has shown that it keeps the players who come. */
@@ -23,7 +23,7 @@ const SHARE = 0.25;
  * point and different ones, so that SHARE and the two tests have nothing to do with each other.
  */
 const TESTS = {
-  phone: { posters: ["upright", "slashes"], digits: 1e6 },
+  phone: { posters: ["upright", "slashes", "fight"], digits: 1e6 },
   larger: { posters: ["slashes", "upright"], digits: 1e9 },
 };
 const KEY = "demo-link";
@@ -51,7 +51,9 @@ const rails = matchMedia("(min-width: 110rem)");
 /** The poster for the width that the window has now, and the links that tell of it. */
 function choose() {
   const { posters, digits } = larger.matches ? TESTS.larger : TESTS.phone;
-  const art = asked.get("art") ?? posters[Math.floor(number * digits) % posters.length];
+  const art =
+    posters.find((poster) => poster === asked.get("art")) ??
+    posters[Math.floor(number * digits) % posters.length];
   const place = rails.matches ? "rail" : larger.matches ? "bar" : "phone";
   root.dataset.art = art;
   for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-demo-link]")) {

@@ -19,7 +19,8 @@
   display: none;
 }
 [data-art='slashes'] [data-poster='slashes'],
-[data-art='upright'] [data-poster='upright'] {
+[data-art='upright'] [data-poster='upright'],
+[data-art='fight'] [data-poster='fight'] {
   display: block;
 }
 

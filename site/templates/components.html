@@ -77,8 +77,9 @@ href="https://magisurvivors.vsevochart.com/?from=vsevochart" target="_blank" rel
 <button type="button" data-demo-close data-umami-event="demo-close" aria-label="Hide Magi Survivors" title="Hide" class="flex items-center justify-center cursor-pointer text-white/50 transition-colors hover:text-white {{ cls }}">{{ <icon name="x" cls="size-4" /> }}</button>
 {%- endcomponent demo_close %}
 
-{#- The poster of a demo link, the one that data-art on <html> names. The other
-    is hidden and lazy, so it is not downloaded. -#}
+{#- The poster of a demo link, the one that data-art on <html> names. The others
+    are hidden and lazy, so they are not downloaded. `fight`, a screenshot of the
+    game, is for phones only: larger screens have it in the right rail. -#}
 {% component demo_art(alt: string, cls: string, flat: bool = false) -%}
 {%- for art in ["slashes", "upright"] %}
 <picture data-poster="{{ art }}">
@@ -90,6 +91,11 @@ href="https://magisurvivors.vsevochart.com/?from=vsevochart" target="_blank" rel
   {%- endif %}
 </picture>
 {%- endfor %}
+{%- if flat %}
+<picture data-poster="fight">
+  <img src="/promo/fight-tall.webp" alt="{{ alt }}" loading="lazy" decoding="async" class="{{ cls }}">
+</picture>
+{%- endif %}
 {%- endcomponent demo_art %}
 
 {% component demo_bar() -%}
