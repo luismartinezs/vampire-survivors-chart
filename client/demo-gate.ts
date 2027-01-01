@@ -5,19 +5,27 @@
  * shows them (site/templates/components.html). Whoever closes them never sees
  * them again.
  *
- * They come with one of two posters (TEST), and a browser keeps its poster. Umami
- * counts `demo-view` and `demo-click` with the poster, and `?from=` tells the game
- * which poster brought a player, so that `./dev players` there shows how long each
- * one's players stay. Both are told where it stood too (`phone`, `bar`, `rail`), since
- * the best poster for a phone may be another than for a large screen.
+ * Which poster they come with is tested, on phones and on larger screens apart
+ * (TESTS), since the best one for a phone may be another than for a desktop. A
+ * browser keeps its poster. Umami counts `demo-view` and `demo-click` with the
+ * poster (`art`) and where it stood (`place`: phone, bar or rail), and `?from=` tells
+ * the game both, so that `./dev players` there shows how long each one's players stay.
  *
- * To look at them, without being counted: `?demo=1`, `?art=slashes|upright`
- * for one poster.
+ * To look at them, without being counted: `?demo=1`, or `?art=slashes|upright` for one
+ * poster on every screen.
  */
 
 /** Raise it when the game has shown that it keeps the players who come. */
 const SHARE = 0.25;
-const TEST = ["slashes", "upright"];
+/**
+ * The posters that are tested, each as often as the others. To end a test, leave only the
+ * winner. `digits` says which digits of the visitor's number draw the poster: far behind the
+ * point and different ones, so that SHARE and the two tests have nothing to do with each other.
+ */
+const TESTS = {
+  phone: { posters: ["upright", "slashes"], digits: 1e6 },
+  larger: { posters: ["slashes", "upright"], digits: 1e9 },
+};
 const KEY = "demo-link";
 
 const root = document.documentElement;
@@ -34,24 +42,34 @@ try {
 } catch {
   // No storage access: closing could not be remembered, so nothing is shown.
 }
-
-// From digits far behind the point, so that SHARE and the poster have nothing to do with each other.
-const art = asked.get("art") ?? TEST[Math.floor(number * 1e6) % TEST.length];
-root.dataset.art = art;
 if (shown || looking) root.classList.add("demo");
 
-document.addEventListener("DOMContentLoaded", () => {
-  // The same widths as `sm:` and `3xl:` in components.html.
-  const wide = (width: string) => matchMedia(`(min-width: ${width})`).matches;
-  const place = wide("110rem") ? "rail" : wide("40rem") ? "bar" : "phone";
+// The same widths as `sm:` and `3xl:` in components.html.
+const larger = matchMedia("(min-width: 40rem)");
+const rails = matchMedia("(min-width: 110rem)");
+
+/** The poster for the width that the window has now, and the links that tell of it. */
+function choose() {
+  const { posters, digits } = larger.matches ? TESTS.larger : TESTS.phone;
+  const art = asked.get("art") ?? posters[Math.floor(number * digits) % posters.length];
+  const place = rails.matches ? "rail" : larger.matches ? "bar" : "phone";
+  root.dataset.art = art;
   for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-demo-link]")) {
     link.href = `${link.href.split("?")[0]}?from=vsevochart-${encodeURIComponent(art)}-${place}`;
     link.dataset.umamiEventArt = art;
     link.dataset.umamiEventPlace = place;
     if (looking) delete link.dataset.umamiEvent;
   }
+  return { art, place };
+}
+choose();
+larger.addEventListener("change", choose);
+rails.addEventListener("change", choose);
+
+document.addEventListener("DOMContentLoaded", () => {
+  const chosen = choose();
   const { umami } = window as { umami?: { track(event: string, data: object): void } };
-  if (shown && !looking) umami?.track("demo-view", { art, place });
+  if (shown && !looking) umami?.track("demo-view", chosen);
 });
 
 document.addEventListener("click", ({ target }) => {
