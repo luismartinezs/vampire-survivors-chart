@@ -70,26 +70,40 @@
     in the gutters instead. `?from=` lets the game count who came from here, and
     Umami counts the clicks by placement. -#}
 {% component demo_attrs(placement: string) -%}
-href="https://magisurvivors.vsevochart.com/?from=vsevochart" target="_blank" rel="noopener" data-umami-event="demo-click" data-umami-event-placement="{{ placement }}"
+href="https://magisurvivors.vsevochart.com/?from=vsevochart" target="_blank" rel="noopener" data-demo-link data-umami-event="demo-click" data-umami-event-placement="{{ placement }}"
 {%- endcomponent demo_attrs %}
 
 {% component demo_close(cls: string = "") -%}
 <button type="button" data-demo-close data-umami-event="demo-close" aria-label="Hide Magi Survivors" title="Hide" class="flex items-center justify-center cursor-pointer text-white/50 transition-colors hover:text-white {{ cls }}">{{ <icon name="x" cls="size-4" /> }}</button>
 {%- endcomponent demo_close %}
 
-{#- The picture of a demo link: `first`, or the poster that `?art=` names
-    (data-art on <html>). Hidden pictures are lazy, so they are not downloaded. -#}
-{% component demo_art(first: string, alt: string, end: string, cls: string) -%}
-<img src="/promo/{{ first }}{{ end }}.webp" alt="{{ alt }}" loading="lazy" decoding="async" class="[[data-art]_&]:hidden {{ cls }}">
-{%- for art in ["eclipse", "slashes", "raven", "upright"] %}
+{#- The poster of a demo link, the one that data-art on <html> names. The others
+    are hidden and lazy, so they are not downloaded. -#}
+{% component demo_art(alt: string, end: string, cls: string) -%}
+{%- for art in ["slashes", "upright", "eclipse", "raven"] %}
 <img src="/promo/{{ art }}{{ end }}.webp" alt="{{ alt }}" loading="lazy" decoding="async" data-poster="{{ art }}" class="{{ cls }}">
 {%- endfor %}
 {%- endcomponent demo_art %}
 
+{#- A taller bar for phones with room for the poster, on trial: `?bar=tall`. -#}
+{% component demo_tall() -%}
+<aside aria-label="Our game" class="relative hidden [[data-bar]_&]:demo:flex sm:!hidden h-32 overflow-hidden border-b border-[#e8b04a]/30 bg-stone-950">
+  <a {{ <demo_attrs placement="tall" /> }} class="group flex min-w-0 flex-1">
+    <span class="flex w-[42%] shrink-0 flex-col items-center justify-center gap-1.5 px-2 text-center">
+      <img src="/promo/title.webp" alt="Magi Survivors" width="297" height="131" decoding="async" class="h-auto w-28">
+      <span class="text-[11px] leading-tight text-white/75">From the maker of this chart</span>
+      <span class="w-full rounded-md bg-linear-to-b from-[#f7d57a] to-[#d4952a] px-2 py-1.5 text-xs font-bold uppercase tracking-wide text-stone-950">Play free demo</span>
+    </span>
+    <span class="relative min-w-0 flex-1">{{ <demo_art end="-tall" alt="" cls="absolute inset-0 size-full object-cover" /> }}</span>
+  </a>
+  {{ <demo_close cls="absolute right-0 top-0 size-9 !items-start !justify-end p-1 [&>svg]:size-5 [&>svg]:rounded-full [&>svg]:bg-black/60 [&>svg]:p-0.5" /> }}
+</aside>
+{%- endcomponent demo_tall %}
+
 {% component demo_bar() -%}
-<aside aria-label="Our game" class="hidden demo:flex demo:3xl:hidden border-b border-[#e8b04a]/30 bg-stone-950">
+<aside aria-label="Our game" class="hidden demo:flex demo:3xl:hidden max-sm:[[data-bar]_&]:!hidden border-b border-[#e8b04a]/30 bg-stone-950">
   <a {{ <demo_attrs placement="bar" /> }} class="group container mx-auto flex min-w-0 flex-1 items-center gap-3 px-2 py-1.5 sm:px-4">
-    {{ <demo_art first="ignis" end="-small" alt="" cls="size-11 shrink-0 rounded-md ring-1 ring-[#e8b04a]/50" /> }}
+    {{ <demo_art end="-small" alt="" cls="size-11 shrink-0 rounded-md ring-1 ring-[#e8b04a]/50" /> }}
     <span class="min-w-0 flex-1 leading-tight">
       <span class="block text-sm font-bold text-[#f2c766]">Magi Survivors</span>
       <span class="block text-xs text-white/75">Free demo in your browser<span class="hidden sm:inline">, no download</span>. From the maker of this chart</span>
@@ -104,12 +118,12 @@ href="https://magisurvivors.vsevochart.com/?from=vsevochart" target="_blank" rel
     whatever height the text leaves. Lower on the Warhammer pages (data-theme),
     clear of their second row of links. The pictures are lazy, so a narrower
     screen never downloads them. -#}
-{% component demo_rail(side: string, placement: string, img: string, alt: string, posters: bool = false) -%}
+{% component demo_rail(side: string, placement: string, alt: string, img: string = "", posters: bool = false) -%}
 <aside aria-label="Our game" class="hidden demo:3xl:flex fixed top-28 [[data-theme]_&]:top-34 z-10 w-80 h-[min(46rem,calc(100dvh-13rem))] [[data-theme]_&]:h-[min(46rem,calc(100dvh-14.5rem))] flex-col overflow-hidden rounded-xl border border-[#e8b04a]/40 bg-stone-950 shadow-2xl shadow-black/60" style="{{ side }}:max(1rem,calc(50vw - 48rem - 21rem))">
   <a {{ <demo_attrs placement={placement} /> }} class="group flex min-h-0 flex-1 flex-col">
     <span class="relative block min-h-0 flex-1 overflow-hidden">
       {% if posters -%}
-      {{ <demo_art first={img} end="" alt={alt} cls="absolute inset-0 size-full object-cover" /> }}
+      {{ <demo_art end="" alt={alt} cls="absolute inset-0 size-full object-cover" /> }}
       {%- else -%}
       <img src="/promo/{{ img }}.webp" alt="{{ alt }}" loading="lazy" decoding="async" class="absolute inset-0 size-full object-cover">
       {%- endif %}
@@ -124,7 +138,7 @@ href="https://magisurvivors.vsevochart.com/?from=vsevochart" target="_blank" rel
 {%- endcomponent demo_rail %}
 
 {% component demo_rails() -%}
-{% <demo_rail side="left" placement="rail-left" img="ignis" posters={true} alt="Ignis, a wizard of fire"> %}
+{% <demo_rail side="left" placement="rail-left" posters={true} alt="Ignis, Aquanox and Lumiel, three magi of fire, water and light"> %}
 <img src="/promo/title.webp" alt="Magi Survivors" width="297" height="131" loading="lazy" decoding="async" class="mx-auto h-auto w-56">
 <span class="text-center text-sm leading-snug text-white/70">A new game from the maker of this chart</span>
 {% </demo_rail> %}

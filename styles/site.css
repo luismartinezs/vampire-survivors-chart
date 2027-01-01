@@ -14,7 +14,7 @@
 /* Visitors who see the links to our own game (client/demo-gate.ts). */
 @custom-variant demo (&:where(html.demo, html.demo *));
 
-/* The posters of the demo links: only the one that `?art=` names. */
+/* The posters of the demo links: only the one that client/demo-gate.ts chose. */
 [data-poster] {
   display: none;
 }

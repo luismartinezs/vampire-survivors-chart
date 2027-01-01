@@ -17,6 +17,7 @@
 {% block content %}
 {%- set chart = load_data(path="data/chart-" ~ extra.chart ~ ".json") -%}
 {{ <demo_bar /> }}
+{{ <demo_tall /> }}
 {#- From 3xl (1760px) the demo rails sit in the gutters: narrow the chart to leave them room. -#}
 <div id="chart" class="max-w-(--breakpoint-2xl) demo:3xl:max-w-[min(96rem,calc(100vw-44rem))] mx-auto py-4 2xl:px-0 px-1 sm:px-2 md:px-4">
   {#- Controls: DLCs, group filter rows, sort and stage. From sm up a labeled
