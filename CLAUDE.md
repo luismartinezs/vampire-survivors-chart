@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Common Development Commands
 
 ```bash
-pnpm dev        # Build (--dev), serve dist/ on :4173, rebuild on change (reload to see it)
+pnpm dev        # Build (--dev), serve dist/ on :4173, rebuild on change; open pages reload by themselves
 pnpm build      # Production build into dist/
 pnpm preview    # Serve dist/ like production does (clean URLs, compression)
 ./deploy        # Production build + wrangler deploy to Cloudflare + smoke test (needs CLOUDFLARE_API_TOKEN/ACCOUNT_ID)
